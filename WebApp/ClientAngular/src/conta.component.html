@@ -1,0 +1,48 @@
+<div class="margi-init">
+  <section class="card account-card account-compact box2 warning mx-auto" aria-labelledby="account-title">
+    <div class="panel-body">
+    <div class="account-heading">
+      <div>
+        <h1 id="account-title" class="h4">{{ tela.titulo }}</h1>
+        @if (tela.intro) { <p class="account-intro">{{ tela.intro }}</p> }
+      </div>
+      <span class="account-watermark" aria-hidden="true"><i class="fa-solid" [class]="icone"></i></span>
+    </div>
+
+    @if (config.status) {
+      <div class="alert account-validation-message" [class.alert-danger]="config.estadoErro"
+        [class.alert-success]="!config.estadoErro" role="status">{{ config.status }}</div>
+    }
+    @if (errosGerais.length) {
+      <div class="alert alert-danger account-validation-message" role="alert">
+        @for (erro of errosGerais; track $index) { <div>{{ erro }}</div> }
+      </div>
+    }
+    @if (tela.acao) {
+      <form [action]="'/Account/' + tela.acao" method="post">
+        <input type="hidden" name="__RequestVerificationToken" [value]="csrf">
+        @for (campo of ocultos; track campo[0]) {
+          <input type="hidden" [name]="campo[0]" [value]="campo[1]">
+        }
+        @for (campo of tela.campos ?? []; track campo.nome) {
+          <div class="mb-3">
+            <label [for]="campo.nome" class="form-label">{{ campo.rotulo }}</label>
+            <input class="form-control input-sm" [id]="campo.nome" [name]="campo.nome" [type]="campo.tipo"
+              [attr.autocomplete]="campo.completar" [value]="config.valores?.[campo.nome] ?? ''"
+              [attr.placeholder]="campo.tipo === 'email' ? 'nome@exemplo.com' : null"
+              [attr.minlength]="campo.novaSenha ? 8 : null" [attr.maxlength]="campo.novaSenha ? 40 : null"
+              [readOnly]="!!campo.somenteLeitura" [attr.aria-invalid]="config.erros?.[campo.nome]?.length ? 'true' : null" required>
+            @for (erro of config.erros?.[campo.nome] ?? []; track $index) {
+              <span class="text-danger d-block">{{ erro }}</span>
+            }
+          </div>
+        }
+        <button type="submit" class="btn btn-light account-primary input-sm">{{ tela.botao }}</button>
+      </form>
+    }
+    <div class="account-links">
+      @for (link of tela.links ?? []; track link[1]) { <a [href]="'/Account/' + link[1]">{{ link[0] }}</a> }
+    </div>
+    </div>
+  </section>
+</div>

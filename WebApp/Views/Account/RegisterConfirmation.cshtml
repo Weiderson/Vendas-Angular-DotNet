@@ -1,0 +1,13 @@
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Confirme seu e-mail";
+    var status = TempData["StatusMessage"] as string ?? ViewData["messagem"] as string;
+    var valores = new Dictionary<string, string> {  };
+    var erros = ViewData.ModelState
+        .Where(item => item.Value?.Errors.Count > 0)
+        .ToDictionary(item => item.Key, item => item.Value!.Errors.Select(erro =>
+            string.IsNullOrEmpty(erro.ErrorMessage) ? "Confira os dados informados." : erro.ErrorMessage));
+    var configuracao = JsonSerializer.Serialize(new { valores, erros, status, estadoErro = TempData["StatusIsError"] is true }, JsonSerializerOptions.Web);
+}
+
+<app-conta data-pagina="RegisterConfirmation" data-config="@configuracao"></app-conta>

@@ -1,0 +1,7 @@
+@using System.Text.Json
+@model WebApp.Models.ErroAPIViewModel
+@{
+    ViewData["Title"] = "Erro";
+    var erro = Model.Erro ? Model : null;
+}
+<app-site data-pagina="erro" data-config="@JsonSerializer.Serialize(new { erro }, JsonSerializerOptions.Web)"></app-site>

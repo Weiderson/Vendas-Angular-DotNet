@@ -1,0 +1,50 @@
+<section class="pd-shell">
+  <header class="pd-header"><div class="pd-title-row"><h1>Usuários e perfis</h1>
+    <a class="pd-classic-link" [href]="rotas['urlClassico']">{{ rotas['classico'] ? 'Voltar à gestão de usuários' : 'Versão clássica' }}</a>
+  </div></header>
+  @if (rotas['mensagem']) { <p class="alert alert-success" role="status">{{ rotas['mensagem'] }}</p> }
+  @if (rotas['erro']) { <p class="pd-error" role="alert">{{ rotas['erro'] }}</p> }
+  <section class="pd-card pd-table-card">
+    <div class="pd-toolbar">
+      <label>Buscar por e-mail <input type="search" [value]="busca()" (input)="busca.set($any($event.target).value); pagina.set(0)"></label>
+      <label>Perfil <select [value]="perfil()" (change)="perfil.set($any($event.target).value); pagina.set(0)">
+        <option value="">Todos</option><option>Consulta</option><option>Administrador</option>
+      </select></label>
+      <app-exportacao [desabilitado]="exportando() || !linhas().length" (exportar)="exportar($event)" />
+    </div>
+    @if (erroExportacao()) { <p class="pd-error" role="alert">{{ erroExportacao() }}</p> }
+    @if (visiveis().length) {
+      <div class="pd-table-scroll"><table class="pd-table">
+        <thead><tr><th><button type="button" class="pd-sort" (click)="ordenar('email')">E-mail</button></th>
+          <th><button type="button" class="pd-sort" (click)="ordenar('confirmado')">Confirmação</button></th>
+          <th><button type="button" class="pd-sort" (click)="ordenar('perfil')">Perfil</button></th><th>Ações</th></tr></thead>
+        <tbody>@for (item of visiveis(); track item.id) {
+          <tr><td>{{ item.email }}</td><td>{{ item.confirmado ? 'Confirmado' : 'Pendente' }}</td>
+            <td>{{ item.perfil }}</td><td><button type="button" class="pd-action" (click)="abrir(item)">Alterar perfil</button></td></tr>
+        }</tbody>
+      </table></div>
+      <app-paginacao [pagina]="pagina()" [tamanho]="tamanho()" [paginas]="paginas()"
+        (paginaMudou)="pagina.set($event)" (tamanhoMudou)="tamanho.set($event); pagina.set(0)" />
+    } @else { <p class="pd-empty">Nenhuma conta encontrada.</p> }
+  </section>
+</section>
+@if (conta(); as item) {
+  <app-dialogo titulo="Alterar perfil" [ocupado]="ocupado()" (fechar)="conta.set(null)">
+    <form [action]="rotas['urlAlterar']" method="post" class="pd-dialog-body us-form" (submit)="ocupado.set(true)">
+      <input type="hidden" name="__RequestVerificationToken" [value]="csrf">
+      <input type="hidden" name="id" [value]="item.id">
+      <p><strong>{{ item.email || 'Conta sem e-mail' }}</strong></p>
+      <label>Novo perfil <select name="perfil" [value]="novoPerfil()" (change)="novoPerfil.set($any($event.target).value)">
+        <option>Consulta</option><option [disabled]="!item.confirmado && item.perfil !== 'Administrador'">Administrador</option>
+      </select></label>
+      @if (!item.confirmado && item.perfil !== 'Administrador') {
+        <p>O e-mail precisa estar confirmado para a conta receber o perfil Administrador.</p>
+      }
+      @if (novoPerfil() !== item.perfil) { <p>A conta precisará entrar novamente após a alteração do perfil.</p> }
+      <div class="pd-dialog-actions">
+        <button type="button" class="pd-action" (click)="conta.set(null)" [disabled]="ocupado()">Cancelar</button>
+        <button type="submit" class="pd-action pd-action-primary" [disabled]="ocupado() || novoPerfil() === item.perfil">Salvar perfil</button>
+      </div>
+    </form>
+  </app-dialogo>
+}

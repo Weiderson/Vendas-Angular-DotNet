@@ -1,0 +1,43 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "parar-dotnet",
+      "type": "shell",
+      "command": "taskkill /F /IM WebApp.exe /IM WebApi.exe /IM dotnet.exe 2>$null; exit 0",
+      "problemMatcher": []
+    },
+    {
+      "label": "watch-webapp",
+      "type": "shell",
+      "command": "dotnet watch --no-hot-reload --project WebApp\\WebApp.csproj --launch-profile http",
+      "dependsOn": ["parar-dotnet"],
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "dotnet-apps"
+      },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "watch-webapi",
+      "type": "shell",
+      "command": "dotnet watch --no-hot-reload --project WebApp\\WebApi.csproj --launch-profile http",
+      "dependsOn": ["parar-dotnet"],
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "dotnet-apps"
+      },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Reiniciar WebApp e WebApi",
+      "dependsOn": ["watch-webapp", "watch-webapi"],
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}

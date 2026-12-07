@@ -1,0 +1,25 @@
+@using System.Text.Json
+@using System.Globalization
+@using WebApp.Services
+
+@{
+    ViewData["Title"] = "Metas anuais";
+    var classico = ViewData["Classico"] is true;
+    var administrador = User.IsInRole("Administrador");
+}
+@if (User.IsInRole("Administrador"))
+{
+    <div id="metas-token" hidden>@Html.AntiForgeryToken()</div>
+}
+<app-metas data-classico="@(classico ? "true" : null)" data-detalhe="@ViewData["Detalhe"]"
+             data-url-listar="@Url.Action("Listar")"
+             data-url-previa="@Url.Action("PreverRateio", new { ano = 1000 })"
+             data-url-rateio="@Url.Action("SalvarRateio", new { ano = 1000 })"
+             data-url-classico="@(classico ? "/Metas" : "/ProjecaoApi")"
+             data-url-painel="/Projecao"
+             data-url-login="@Url.Action("Login", "Account")"
+             data-url-exportacoes="@Url.Content("~/script/datatable/datatables.min.js")"
+             data-administrador="@(administrador ? "true" : "false")"
+             aria-label="Metas anuais">
+        <p role="status">Carregando metas…</p>
+    </app-metas>

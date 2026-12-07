@@ -1,0 +1,6 @@
+@model IReadOnlyList<WebApp.ViewModels.UsuarioPerfilViewModel>
+@{
+    ViewData["Title"] = "Usuários e perfis";
+    ViewData["Classico"] = true;
+}
+@await Html.PartialAsync("React", Model)

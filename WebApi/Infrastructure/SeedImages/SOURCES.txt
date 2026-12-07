@@ -1,0 +1,21 @@
+Demo portrait sources
+=====================
+
+Portraits were downloaded from Random User Generator on 2026-12-01:
+- ana-costa.jpg: https://randomuser.me/api/portraits/women/40.jpg
+- bruno-lima.jpg: https://randomuser.me/api/portraits/men/42.jpg
+- carla-mendes.jpg: https://randomuser.me/api/portraits/women/62.jpg
+- diego-alves.jpg: https://randomuser.me/api/portraits/men/47.jpg
+- joao-pereira.jpg: https://randomuser.me/api/portraits/men/58.jpg
+- mariana-souza.jpg: https://randomuser.me/api/portraits/women/11.jpg
+
+Random User Generator states that its randomly generated photos were
+hand-picked from the authorized section of UI Faces:
+https://randomuser.me/copyright
+
+The archived UI Faces FAQ explains that only authorized faces may be used
+on live products and recommends pairing real faces with fictional names:
+https://web.archive.org/web/20160811185628/http://uifaces.com/faq
+
+These portraits are associated only with the application's fictional
+demonstration customers.

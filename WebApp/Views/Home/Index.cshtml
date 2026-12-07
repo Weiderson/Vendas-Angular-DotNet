@@ -1,0 +1,8 @@
+@using System.Text.Json
+@inject WebApp.Services.GerenciadorPerfis GerenciadorPerfis
+@{
+    ViewData["Title"] = "Painel de Vendas";
+    var existeAdmin = await GerenciadorPerfis.ExisteAdministradorAsync();
+    var aviso = User.Identity?.IsAuthenticated == true && !User.IsInRole("Administrador");
+}
+<app-site data-pagina="inicio" data-config="@JsonSerializer.Serialize(new { existeAdmin, aviso })"></app-site>

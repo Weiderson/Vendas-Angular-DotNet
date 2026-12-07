@@ -1,0 +1,168 @@
+<div class="pd-shell">
+  <header class="pd-header">
+    <div class="pd-title-row"><h1>Projeção de vendas</h1>
+      @if (!demo) { <a class="pd-classic-link" [href]="rotaAno(rotas['urlClassico'], true)">{{ rotas['classico'] ? 'Voltar à projeção' : 'Versão clássica' }}</a> }
+    </div>
+    <div class="pd-period">
+      <label for="pd-year">Ano</label>
+      <select id="pd-year" [value]="anoVisivel() ?? ''" [disabled]="!anos().length"
+        (change)="ano.set(+$any($event.target).value); pagina.set(0); carregar()">
+        @for (item of anos(); track item) { <option [value]="item">{{ item }}</option> }
+      </select>
+    </div>
+  </header>
+  <div class="pd-links pd-dashboard-links">
+    @if (demo) {
+      <p>Demonstração com dados fictícios</p><a class="pd-action" [href]="rotas['urlLogin']">Entrar no sistema</a>
+    } @else {
+      <a class="pd-action" [href]="rotaAno(rotas['urlVendas'])">Vendas do ano</a>
+      @if (admin && painel()) { <a class="pd-action pd-action-primary" [href]="rotaAno(rotas['urlMetas'])">Editar meta</a> }
+      <a class="pd-action" [href]="rotas['urlCadastro']">Cadastro de vendedores</a>
+    }
+  </div>
+  <div class="pd-feedback" role="status">
+    @if (aviso()) { <p>{{ aviso() }}</p> }
+    @if (carregando()) { <p>{{ painel() ? 'Atualizando painel…' : 'Carregando painel…' }}</p> }
+    @if (erro()) { <div class="pd-error">{{ erro() }} <button class="pd-action" type="button" (click)="carregar()">Tentar novamente</button></div> }
+  </div>
+
+  @if (painel(); as dados) {
+    <dl class="pd-metrics" aria-label="Resumo do ano">
+      <div class="pd-kpi pd-kpi-lead"><dt>Total vendido</dt><dd>{{ moeda.format(realizado()) }}</dd></div>
+      <div class="pd-kpi"><dt>Meta anual</dt><dd>{{ meta() > 0 ? moeda.format(meta()) : 'Não definida' }}</dd></div>
+      <div class="pd-kpi"><dt>Falta para a meta</dt><dd>{{ meta() > 0 ? moeda.format(realizado() >= meta() ? 0 : meta() - realizado()) : '—' }}</dd></div>
+    </dl>
+    <section class="pd-card pd-progress" aria-labelledby="pd-goal-heading">
+      <div class="pd-progress-heading">
+        <div><h2 id="pd-goal-heading">Progresso da meta</h2>
+          <p>{{ meta() > 0 ? moeda.format(realizado()) + ' de ' + moeda.format(meta()) : 'Meta anual não definida.' }}</p></div>
+        @if (meta() > 0) { <strong>{{ percentual.format(realizado() / meta()) }}</strong> }
+      </div>
+      @if (meta() > 0) { <ng-container [ngTemplateOutlet]="medidor" [ngTemplateOutletContext]="{ valor: realizado() / meta(), rotulo: 'Percentual da meta anual atingido' }" /> }
+      @if (dados.metasPorGrupo?.length) {
+        <details class="pd-disclosure"><summary>Ver progresso por grupo</summary>
+          <div class="pd-group-progress">@for (item of dados.metasPorGrupo; track item.grupo) {
+            <div><div class="pd-progress-heading"><span><b>{{ item.grupo }}</b> · {{ moeda.format(item.realizado) }} de {{ moeda.format(item.meta) }}</span>
+              @if (item.meta > 0) { <span>{{ percentual.format(item.realizado / item.meta) }}</span> }</div>
+              @if (item.meta > 0) { <ng-container [ngTemplateOutlet]="medidor" [ngTemplateOutletContext]="{ valor: item.realizado / item.meta, rotulo: item.grupo, tom: item.grupo === 'Externos' ? 'external' : 'internal' }" /> }
+            </div>
+          }</div>
+        </details>
+      }
+    </section>
+
+    <section class="pd-card pd-sellers" aria-labelledby="pd-sellers-heading">
+      <div class="pd-table-heading"><div><h2 id="pd-sellers-heading">Vendedores</h2><p>{{ linhas().length }} de {{ dados.vendedores.length }} na seleção</p></div>
+        <div class="pd-search" aria-label="Filtros de vendedores">
+          <label for="pd-name">Buscar vendedor</label>
+          <input id="pd-name" type="search" placeholder="Nome ou e-mail" [value]="busca()" (input)="busca.set($any($event.target).value); pagina.set(0)">
+          @if (!demo) { <label class="pd-checkbox"><input type="checkbox" [checked]="inativos()" (change)="inativos.set($any($event.target).checked); pagina.set(0); carregar()"> Incluir vendedores inativos</label> }
+        </div>
+      </div>
+      @if (!demo) { <app-exportacao [desabilitado]="exportando() || !linhas().length" (exportar)="exportar($event)" /> }
+      @if (visiveis().length) {
+        <div class="pd-table-scroll" tabindex="0"><table class="pd-table">
+          <thead><tr>
+            <th><button type="button" class="pd-sort" (click)="ordenar('nomeCompleto')">Vendedor</button></th>
+            <th><button type="button" class="pd-sort" (click)="ordenar('valorTotal')">Vendas</button></th>
+            <th><button type="button" class="pd-sort" (click)="ordenar('metaIndividual')">Meta individual</button></th>
+            <th><button type="button" class="pd-sort" (click)="ordenar('atingimento')">Atingimento</button></th>
+            <th><button type="button" class="pd-sort" (click)="ordenar('situacao')">Situação</button></th><th>Ações</th>
+          </tr></thead>
+          <tbody>@for (item of visiveis(); track item.id) {
+            <tr>
+              <th scope="row"><span class="pd-seller-name">{{ item.nomeCompleto }} <span class="pd-seller-group" [class.pd-seller-external]="grupo(item.relacionamento) === 'Externo'">{{ grupo(item.relacionamento) }}</span></span></th>
+              <td class="pd-number">{{ moeda.format(item.valorTotal) }}</td><td class="pd-number">{{ moeda.format(item.metaIndividual) }}</td>
+              <td><strong>{{ percentual.format(atingimento(item)) }}</strong>
+                <ng-container [ngTemplateOutlet]="medidor" [ngTemplateOutletContext]="{ valor: atingimento(item), rotulo: 'Atingimento de ' + item.nomeCompleto }" /></td>
+              <td><span class="pd-status" [class.pd-active]="!item.inativo" [class.pd-inactive]="item.inativo">{{ item.situacao }}</span></td>
+              <td><div class="pd-row-actions">
+                <button type="button" class="pd-icon-action" (click)="abrirDetalhe(item)"
+                        title="Ver desempenho" [attr.aria-label]="'Ver desempenho de ' + item.nomeCompleto">
+                  <i class="fa-solid fa-chart-column" aria-hidden="true"></i>
+                </button>
+                @if (admin) {
+                  <button type="button" class="pd-icon-action" (click)="abrirStatus(item)"
+                          [attr.title]="item.inativo ? 'Reativar vendedor' : 'Inativar vendedor'"
+                          [attr.aria-label]="(item.inativo ? 'Reativar ' : 'Inativar ') + item.nomeCompleto">
+                    <i class="fa-solid" [class.fa-user-check]="item.inativo" [class.fa-user-slash]="!item.inativo" aria-hidden="true"></i>
+                  </button>
+                }
+              </div></td>
+            </tr>
+          }</tbody>
+        </table></div>
+        <app-paginacao [pagina]="pagina()" [tamanho]="tamanho()" [paginas]="paginas()"
+          (paginaMudou)="pagina.set($event)" (tamanhoMudou)="tamanho.set($event); pagina.set(0)" />
+      } @else { <p class="pd-empty">Nenhum vendedor para os filtros selecionados.</p> }
+    </section>
+
+    <details class="pd-card pd-disclosure"><summary>Detalhes da projeção</summary>
+      <div class="pd-projection-details">
+        <section><h2>Melhores desempenhos</h2><ol>@for (item of ranking(); track item.id) {
+          <li><button type="button" class="pd-text-button" (click)="abrirDetalhe(item)">{{ item.nomeCompleto }}</button> · {{ moeda.format(item.valorTotal) }}</li>
+        }</ol></section>
+        <section><h2>Metas e premissas</h2><dl>
+          @if (!dados.metasPorGrupo) {
+            <dt>Meta por vendedor ativo</dt><dd>{{ moeda.format(dados.projecaoIndividual) }}</dd>
+            <dt>Meta individual original</dt><dd>{{ moeda.format(dados.projecaoIndividualOriginal) }}</dd>
+          }
+          <dt>Vendedores planejados</dt><dd>{{ dados.quantidadeVendedoresPlanejada }}</dd>
+          <dt>Vendas de inativos no ano</dt><dd>{{ moeda.format(dados.vendasInativosAno) }}</dd>
+        </dl></section>
+      </div>
+    </details>
+  }
+</div>
+
+<ng-template #medidor let-valor="valor" let-rotulo="rotulo" let-tom="tom">
+  <span class="pd-meter-track"><progress [value]="limite(valor)" max="1" [attr.aria-label]="rotulo"></progress>
+    <span class="pd-meter-fill" [attr.data-tone]="tom" aria-hidden="true" [style.width.%]="limite(valor) * 100"></span></span>
+</ng-template>
+
+@if (vendedorDetalhe(); as vendedor) {
+  <app-dialogo [titulo]="'Vendas de ' + (detalhe()?.nomeCompleto || vendedor.nomeCompleto)" (fechar)="fecharDetalhe()">
+    <div class="pd-dialog-body">
+      @if (erroDialogo()) { <p class="pd-error" role="alert">{{ erroDialogo() }}</p> }
+      @if (detalhe(); as item) {
+        <div class="pd-profile pd-sales-profile"><img [src]="item.foto || rotas['fotoPadrao']" [alt]="item.foto ? 'Foto de ' + item.nomeCompleto : ''" width="64" height="64">
+          <div><strong>{{ item.nomeCompleto }}</strong><p>{{ item.situacao }} · {{ item.ano }}</p></div></div>
+        <dl class="pd-detail-metrics">
+          <div><dt>Total vendido</dt><dd>{{ moeda.format(item.valorTotal) }}</dd></div>
+          <div><dt>Vendas registradas</dt><dd>{{ item.vendas.length }}</dd></div>
+          <div><dt>Valor médio por venda</dt><dd>{{ moeda.format(item.vendas.length ? item.valorTotal / item.vendas.length : 0) }}</dd></div>
+          <div><dt>Meta individual</dt><dd>{{ item.projecaoAnual > 0 ? moeda.format(item.metaIndividual) : 'Não definida' }}</dd></div>
+          @if (item.metaIndividual > 0) {
+            <div><dt>Progresso</dt><dd>{{ percentual.format(item.valorTotal / item.metaIndividual) }}</dd></div>
+            <div><dt>{{ item.valorTotal >= item.metaIndividual ? 'Acima da meta' : 'Falta para a meta' }}</dt><dd>{{ moeda.format(distancia(item.valorTotal, item.metaIndividual)) }}</dd></div>
+          }
+        </dl>
+        <h3>Vendas de {{ item.ano }}</h3>
+        @if (item.vendas.length) {
+          <div class="pd-table-scroll" tabindex="0"><table class="pd-table pd-detail-table">
+            <thead><tr><th>Data</th><th>Descrição</th><th>Valor</th></tr></thead>
+            <tbody>@for (venda of item.vendas; track venda.id) {
+              <tr><td>{{ venda.data.split('-').reverse().join('/') }}</td><td>{{ venda.descricao }}</td><td>{{ moeda.format(venda.valor) }}</td></tr>
+            }</tbody>
+          </table></div>
+        } @else { <p>Nenhuma venda registrada neste ano.</p> }
+      } @else if (!erroDialogo()) { <p role="status">Carregando detalhes…</p> }
+    </div>
+  </app-dialogo>
+}
+
+@if (vendedorStatus(); as item) {
+  <app-dialogo [titulo]="(item.inativo ? 'Reativar ' : 'Inativar ') + item.nomeCompleto" [ocupado]="ocupado()" (fechar)="vendedorStatus.set(null)">
+    <div class="pd-dialog-body">
+      <p>{{ item.inativo ? 'O vendedor poderá receber novas vendas.' : 'O vendedor deixará de receber novas vendas. As vendas registradas ficam no histórico.' }}</p>
+      @if (meta() > 0) {
+        <p>{{ painel()?.metasPorGrupo?.length ? 'A equipe e as metas do rateio salvo para este ano permanecem as mesmas.' : 'A meta dos vendedores ativos será recalculada.' }}</p>
+      }
+      @if (erroDialogo()) { <p class="pd-error" role="alert">{{ erroDialogo() }}</p> }
+      <div class="pd-dialog-actions">
+        <button class="pd-action" type="button" (click)="vendedorStatus.set(null)" [disabled]="ocupado()">Cancelar</button>
+        <button class="pd-action pd-action-primary" type="button" (click)="alterarStatus(item)" [disabled]="ocupado()">{{ item.inativo ? 'Reativar' : 'Inativar' }}</button>
+      </div>
+    </div>
+  </app-dialogo>
+}

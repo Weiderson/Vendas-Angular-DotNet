@@ -1,0 +1,18 @@
+@using System.Text.Json
+@using System.Globalization
+@using WebApp.Services
+
+@{
+    ViewData["Title"] = "Demonstração";
+
+
+}
+<app-painel
+             data-demonstracao="true"
+             data-url-dados="@Url.Action("Dados")"
+             data-url-detalhes="@Url.Action("Detalhes")"
+             data-url-login="@Url.Action("Login", "Account", new { returnUrl = Url.Action("React", "VendedorApp") })"
+             data-foto-padrao="@Url.Content("~/images/padrao.jpg")"
+             aria-label="Demonstração da projeção de vendas">
+        <p role="status">Carregando demonstração…</p>
+    </app-painel>

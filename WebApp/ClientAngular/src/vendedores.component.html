@@ -1,0 +1,112 @@
+<div class="pd-shell">
+  <header class="pd-header">
+    <div class="pd-title-row"><h1>Vendedores</h1><a class="pd-classic-link" [href]="rotas['urlClassico']">
+      {{ rotas['classico'] ? 'Voltar aos vendedores' : 'Versão clássica' }}</a></div>
+    <a class="pd-action" [href]="rotas['urlPainel']">Projeção de vendas</a>
+  </header>
+  @if (aviso()) { <p role="status">{{ aviso() }}</p> }
+  @if (carregando()) { <p role="status">Carregando vendedores…</p> }
+  @if (erro()) { <p class="pd-error" role="alert">{{ erro() }} <button class="pd-action" type="button" (click)="carregar()">Tentar novamente</button></p> }
+  <section class="pd-card pd-sellers">
+    <div class="pd-toolbar">
+      <label>Buscar vendedor <input type="search" [value]="busca()" (input)="busca.set($any($event.target).value); pagina.set(0)"></label>
+      <label>Situação <select [value]="situacao()" (change)="situacao.set($any($event.target).value); pagina.set(0)">
+        <option value="">Todas</option><option>Ativo</option><option>Inativo</option></select></label>
+      @if (rotas['classico']) { <app-exportacao [desabilitado]="!linhas().length" (exportar)="exportar($event)" /> }
+      @if (admin) { <button class="pd-action pd-action-primary" type="button" (click)="abrir('editar', null)">Novo vendedor</button> }
+    </div>
+    @if (visiveis().length) {
+      <div class="pd-table-scroll"><table class="pd-table vr-table">
+        <thead><tr><th>Vendedor</th><th>Situação</th><th>Ações</th></tr></thead>
+        <tbody>@for (item of visiveis(); track item.id) {
+          <tr><th scope="row">{{ item.nomeCompleto }} <span class="pd-seller-group" [class.pd-seller-external]="grupo(item.relacionamento) === 'Externo'">{{ grupo(item.relacionamento) }}</span></th>
+            <td><span class="pd-status" [class.pd-inactive]="item.situacao === 'Inativo'" [class.pd-active]="item.situacao === 'Ativo'">{{ item.situacao }}</span></td>
+            <td><div class="pd-row-actions">
+              <button type="button" class="pd-icon-action" (click)="abrir('detalhes', item)"
+                      title="Detalhes do cadastro" [attr.aria-label]="'Detalhes do cadastro de ' + item.nomeCompleto">
+                <i class="fa-regular fa-address-card" aria-hidden="true"></i>
+              </button>
+              @if (admin) {
+                <button type="button" class="pd-icon-action" (click)="abrir('acoes', item)" aria-haspopup="dialog"
+                        title="Mais ações" [attr.aria-label]="'Mais ações para ' + item.nomeCompleto">
+                  <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                </button>
+              }
+            </div></td></tr>
+        }</tbody>
+      </table></div>
+      <app-paginacao [pagina]="pagina()" [tamanho]="tamanho()" [paginas]="paginas()"
+        (paginaMudou)="pagina.set($event)" (tamanhoMudou)="tamanho.set($event); pagina.set(0)" />
+    } @else if (!carregando() && !erro()) { <p class="pd-empty">Nenhum vendedor encontrado.</p> }
+  </section>
+</div>
+@if (tela(); as ativa) {
+  <app-dialogo [titulo]="titulo()" [ocupado]="ocupado()" (fechar)="fechar()">
+    @switch (ativa) {
+      @case ('acoes') {
+        <div class="pd-dialog-body vr-action-choices">
+          <button type="button" class="pd-action" (click)="abrir('foto')"><i class="fa-solid fa-camera" aria-hidden="true"></i> Alterar foto</button>
+          <button type="button" class="pd-action" (click)="abrir('editar')"><i class="fa-solid fa-pencil" aria-hidden="true"></i> Editar</button>
+          <button type="button" class="pd-action vr-danger" (click)="abrir('excluir')"><i class="fa-solid fa-trash" aria-hidden="true"></i> Excluir</button>
+        </div>
+      }
+      @case ('editar') {
+        <form class="pd-dialog-body vr-form" (submit)="salvarVendedor($event)">
+          <div class="vr-fields">
+            @for (campo of campos; track campo.nome) {
+              <label>{{ campo.rotulo }} <input [name]="campo.nome" [type]="campo.tipo" [attr.maxlength]="campo.max"
+                [value]="selecionado()?.[campo.nome] ?? ''" required [disabled]="ocupado()"></label>
+            }
+            <label>Grupo do vendedor <select name="Relacionamento" [value]="selecionado()?.relacionamento ?? ''" required [disabled]="ocupado()">
+              <option value="">Selecione</option><option value="Contratado">Interno</option><option value="Externo">Externo</option>
+            </select></label>
+          </div>
+          <p class="vr-help">Para CPF, informe 11 dígitos, com ou sem pontuação.</p>
+          @if (erroDialogo()) { <p class="pd-error" role="alert">{{ erroDialogo() }}</p> }
+          <div class="pd-dialog-actions">
+            <button class="pd-action" type="button" (click)="fechar()" [disabled]="ocupado()">Cancelar</button>
+            <button class="pd-action pd-action-primary" type="submit" [disabled]="ocupado()">Salvar vendedor</button>
+          </div>
+        </form>
+      }
+      @case ('excluir') {
+        <div class="pd-dialog-body"><p>Excluir {{ selecionado()?.nomeCompleto }}? Vendedores com vendas ou fotos vinculadas não podem ser excluídos.</p>
+          @if (erroDialogo()) { <p class="pd-error" role="alert">{{ erroDialogo() }}</p> }
+          <div class="pd-dialog-actions"><button class="pd-action" type="button" (click)="fechar()" [disabled]="ocupado()">Cancelar</button>
+            <button class="pd-action vr-danger" type="button" (click)="excluirVendedor()" [disabled]="ocupado()">Excluir vendedor</button></div>
+        </div>
+      }
+      @default {
+        @if (selecionado(); as item) {
+          <div class="pd-dialog-body">
+            <div class="pd-profile vr-profile">
+              <img [src]="previa() || foto()?.imagem || rotas['fotoPadrao']" [alt]="'Foto de ' + item.nomeCompleto" width="112" height="112">
+              <div><strong>{{ item.nomeCompleto }}</strong><p>{{ grupo(item.relacionamento) }} · {{ item.situacao }}</p></div>
+            </div>
+            @if (ativa === 'detalhes') {
+              <dl class="pd-detail-metrics"><div><dt>E-mail</dt><dd>{{ item.email }}</dd></div>
+                <div><dt>Telefone</dt><dd>{{ item.telefone }}</dd></div><div><dt>Documento</dt><dd>{{ item.documentoTipo }} {{ item.documentoNumero }}</dd></div>
+                <div><dt>Cadastro</dt><dd>{{ item.dtInclusao ? item.dtInclusao.slice(0, 10).split('-').reverse().join('/') : '—' }}</dd></div>
+                @if (item.dtExclusao) { <div><dt>Inativação</dt><dd>{{ item.dtExclusao.slice(0, 10).split('-').reverse().join('/') }}</dd></div> }
+              </dl>
+            } @else {
+              <label>{{ foto()?.fotoId ? 'Trocar foto' : 'Adicionar foto' }}
+                <input type="file" accept="image/png,image/jpeg" (change)="escolherArquivo($any($event.target).files)" [disabled]="ocupado()">
+              </label>
+              <p class="vr-help">PNG ou JPEG de até 5 MiB.</p>
+              @if (confirmarRemocao()) { <p>Tem certeza de que deseja remover a foto?</p> }
+              <div class="pd-dialog-actions">
+                @if (foto()?.fotoId) {
+                  @if (confirmarRemocao()) { <button class="pd-action vr-danger" type="button" (click)="excluirFoto()" [disabled]="ocupado()">Confirmar remoção</button> }
+                  @else { <button class="pd-action vr-danger" type="button" (click)="confirmarRemocao.set(true)" [disabled]="ocupado()">Remover foto</button> }
+                }
+                <button class="pd-action pd-action-primary" type="button" (click)="salvarFoto()" [disabled]="ocupado() || !arquivo()">Salvar foto</button>
+              </div>
+            }
+            @if (erroDialogo()) { <p class="pd-error" role="alert">{{ erroDialogo() }}</p> }
+          </div>
+        }
+      }
+    }
+  </app-dialogo>
+}

@@ -1,0 +1,166 @@
+<div class="pd-shell">
+  <header class="pd-header">
+    <div>
+      <div class="pd-title-row">
+        <h1>Vendas</h1>
+        <a class="pd-classic-link" [href]="config.classico">{{ config.voltarPadrao ? 'Voltar às vendas' : 'Versão clássica' }}</a>
+      </div>
+      @if (ano()) { <p>Registros de {{ ano() }}</p> }
+    </div>
+    <div class="pd-links">
+      <a class="pd-action" [href]="painel()">Projeção de vendas</a>
+      <app-exportacao [desabilitado]="!filtradas().length" (exportar)="exportar($event)" />
+    </div>
+  </header>
+
+  <div class="pd-filters vd-filters" role="group" aria-label="Filtros de vendas">
+    <div class="vd-filter">
+      <label for="angular-ano">Ano</label>
+      <select #campoAno id="angular-ano" [value]="ano()" (change)="mudarAno(campoAno.value)">
+        <option value="">Todos os anos</option>
+        @for (item of anos(); track item) { <option [value]="item">{{ item }}</option> }
+      </select>
+    </div>
+    <div class="vd-filter">
+      <label for="angular-vendedor">Vendedor</label>
+      <select #campoVendedor id="angular-vendedor" [value]="vendedor()" (change)="mudarVendedor(campoVendedor.value)">
+        <option value="">Todos os vendedores</option>
+        @for (item of vendedores(); track item[0]) { <option [value]="item[0]">{{ item[1] }}</option> }
+      </select>
+    </div>
+    <div class="vd-filter vd-search">
+      <label for="angular-busca">Buscar venda</label>
+      <input #campoBusca id="angular-busca" type="search" placeholder="Descrição ou vendedor"
+             [value]="busca()" (input)="mudarBusca(campoBusca.value)" />
+    </div>
+  </div>
+
+  <div class="pd-feedback" role="status" aria-live="polite">
+    @if (aviso(); as atual) {
+      <p [class.pd-error]="atual.erro" [class.vd-success]="!atual.erro">{{ atual.mensagem }}</p>
+    }
+    @if (carregando()) { <p>Carregando vendas…</p> }
+    @if (falha()) {
+      <div class="pd-error">
+        <span>{{ falha() }}</span>
+        <button type="button" class="pd-action" (click)="carregar()">Tentar novamente</button>
+      </div>
+    }
+  </div>
+
+  @if (vendas(); as lista) {
+    <section class="pd-card pd-sellers" aria-labelledby="angular-resultados">
+      <div class="pd-table-heading">
+        <div>
+          <h2 id="angular-resultados">Vendas encontradas</h2>
+          <p>{{ filtradas().length }} de {{ lista.length }} registros</p>
+        </div>
+        <div class="vd-total"><span>Total dos resultados</span><strong>{{ formatar(total()) }}</strong></div>
+        @if (config.administrador) {
+          <button class="pd-action pd-action-primary" type="button" (click)="abrir(dialogo, { tipo: 'nova' })">Nova venda</button>
+        }
+      </div>
+      @if (filtradas().length) {
+        <div class="pd-table-scroll" tabindex="0" role="region" aria-label="Tabela de vendas">
+          <table class="pd-table">
+            <thead>
+              <tr>
+                @for (coluna of colunas; track coluna.campo) {
+                  <th scope="col" [class.pd-number]="coluna.campo === 'valor'"
+                      [attr.aria-sort]="ordem().campo === coluna.campo ? (ordem().crescente ? 'ascending' : 'descending') : null">
+                    <button type="button" class="pd-sort" (click)="ordenar(coluna.campo)">{{ coluna.rotulo }}</button>
+                  </th>
+                }
+                @if (config.administrador) { <th scope="col">Ações</th> }
+              </tr>
+            </thead>
+            <tbody>
+              @for (venda of visiveis(); track venda.id) {
+                <tr>
+                  <td>{{ venda.dtInclusaoStr }}</td>
+                  <th scope="row">
+                    <span class="pd-seller-name">
+                      {{ venda.vendedorNome }}
+                      @if (venda.grupoVendedor === 'Interno' || venda.grupoVendedor === 'Externo') {
+                        <span class="pd-seller-group" [class.pd-seller-external]="venda.grupoVendedor === 'Externo'">{{ venda.grupoVendedor }}</span>
+                      }
+                    </span>
+                  </th>
+                  <td>{{ venda.descricao }}</td>
+                  <td class="pd-number">{{ formatar(venda.valor) }}</td>
+                  @if (config.administrador) {
+                    <td>
+                      <div class="pd-row-actions">
+                        <button type="button" class="pd-icon-action" title="Editar venda" [attr.aria-label]="'Editar venda ' + venda.descricao"
+                                (click)="abrir(dialogo, { tipo: 'editar', venda })"><i class="fa-solid fa-pencil" aria-hidden="true"></i></button>
+                        <button type="button" class="pd-icon-action pd-icon-danger" title="Excluir venda" [attr.aria-label]="'Excluir venda ' + venda.descricao"
+                                (click)="abrir(dialogo, { tipo: 'excluir', venda })"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+                      </div>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="pd-pagination" role="group" aria-label="Paginação de vendas">
+          <div class="pd-period">
+            <label for="angular-por-pagina">Por página</label>
+            <select #campoTamanho id="angular-por-pagina" [value]="porPagina()" (change)="mudarTamanho(campoTamanho.value)">
+              <option value="10">10</option><option value="20">20</option><option value="50">50</option>
+            </select>
+          </div>
+          @if (paginas() > 1) {
+            <div class="pd-page-actions">
+              <button type="button" class="pd-action" [disabled]="paginaAtual() === 0"
+                      (click)="pagina.set(paginaAtual() - 1)">Anterior</button>
+              <span>Página {{ paginaAtual() + 1 }} de {{ paginas() }}</span>
+              <button type="button" class="pd-action" [disabled]="paginaAtual() >= paginas() - 1"
+                      (click)="pagina.set(paginaAtual() + 1)">Próxima</button>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="pd-empty">{{ lista.length ? 'Nenhuma venda com esses filtros. Ajuste a busca e tente novamente.' : 'Nenhuma venda cadastrada.' }}</p>
+      }
+    </section>
+  }
+
+  <dialog #dialogo class="angular-vendas-dialog" aria-labelledby="angular-editor-titulo" (cancel)="cancelar($event, dialogo)">
+    @if (editor(); as atual) {
+      <h2 id="angular-editor-titulo">
+        {{ atual.tipo === 'excluir' ? 'Excluir venda' : atual.tipo === 'editar' ? 'Editar venda' : 'Nova venda' }}
+      </h2>
+      <form [formGroup]="formulario" (ngSubmit)="confirmar(dialogo)">
+        @if (atual.tipo === 'excluir') {
+          <p>Confirme a exclusão da venda <strong>{{ atual.venda.descricao }}</strong>.</p>
+        } @else {
+          <label for="angular-editor-vendedor">Vendedor</label>
+          <select id="angular-editor-vendedor" formControlName="vendedorId" required>
+            <option value="">Selecione um vendedor ativo</option>
+            @for (item of vendedoresAtivos() ?? []; track item.id) {
+              <option [value]="item.id">{{ item.nomeCompleto }}</option>
+            }
+          </select>
+          @if (!vendedoresAtivos() && !erroEditor()) {
+            <p role="status">Carregando vendedores ativos…</p>
+          }
+          <label for="angular-editor-descricao">Descrição</label>
+          <input id="angular-editor-descricao" formControlName="descricao" required />
+          <label for="angular-editor-valor">Valor</label>
+          <input id="angular-editor-valor" inputmode="decimal" formControlName="valor" required />
+          <label for="angular-editor-data">Data da venda</label>
+          <input id="angular-editor-data" type="date" [attr.max]="config.hoje" formControlName="data" required />
+        }
+        @if (erroEditor()) { <p class="pd-error" role="alert">{{ erroEditor() }}</p> }
+        <div class="angular-vendas-acoes">
+          <button type="button" class="pd-action" [disabled]="salvando()" (click)="cancelar($event, dialogo)">Cancelar</button>
+          <button type="submit" class="pd-action pd-action-primary"
+                  [disabled]="salvando() || (atual.tipo !== 'excluir' && !vendedoresAtivos())">
+            {{ salvando() ? 'Aguarde…' : atual.tipo === 'excluir' ? 'Excluir venda' : 'Salvar venda' }}
+          </button>
+        </div>
+      </form>
+    }
+  </dialog>
+</div>

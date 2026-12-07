@@ -1,0 +1,27 @@
+@using System.Text.Json
+@using System.Globalization
+@using WebApp.Services
+
+@{
+    ViewData["Title"] = "Vendas";
+    var classico = ViewData["Classico"] is true;
+    var administrador = User.IsInRole("Administrador");
+}
+@if (User.IsInRole("Administrador"))
+{
+    <div id="vendas-angular-token" hidden>@Html.AntiForgeryToken()</div>
+}
+<app-vendas data-classico="@(classico ? "true" : null)" data-detalhe="@ViewData["Detalhe"]"
+                data-url-exportacoes="@Url.Content("~/script/datatable/datatables.min.js")"
+                data-url-dados="@Url.Action("DadosVendasReact")"
+                data-url-vendedores="@Url.Action("VendedoresAtivos")"
+                data-url-criar="@Url.Action("CriarReact")"
+                data-url-editar="@Url.Action("EditarReact")"
+                data-url-excluir="@Url.Action("DeleteSale")"
+                data-url-painel="/Projecao"
+                data-url-classico="@(classico ? "/Vendas" : "/VendaApi")"
+                data-url-login="@Url.Action("Login", "Account")"
+                data-hoje="@HoraBrasil.Hoje.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
+                data-administrador="@(administrador ? "true" : "false")">
+        <p role="status">Carregando vendas…</p>
+    </app-vendas>

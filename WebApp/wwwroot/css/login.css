@@ -1,0 +1,272 @@
+.itemLogin {
+    margin: 0px 0px 10px 0px;
+}
+
+.account-icon {
+    display: grid;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin: 0.25rem auto 0;
+    place-items: center;
+    color: var(--account-accent);
+    background: #eaf6ef;
+    border: 1px solid var(--account-line);
+    border-radius: 50%;
+}
+
+.account-icon i {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.iconeLoginConfig {
+    max-width: 38ch;
+    margin-right: auto;
+    margin-left: auto;
+    padding: 0;
+    font-weight: 500;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--account-muted);
+}
+
+hr.config1 {
+    border-top: 1px solid var(--account-line);
+    opacity: 1;
+    margin: 10px 0px 35px 0px;
+}
+
+hr.config2 {
+    border-top: 1px solid var(--account-line);
+    opacity: 1;
+    margin: 27px 0px 10px 0px;
+}
+
+.footer .text_sh2 {
+    color: #285745 !important;
+    text-shadow: none;
+}
+
+.input-sm {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.6rem 0.8rem;
+}
+
+.margi-init {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 190px);
+    padding: 16px 0;
+}
+
+.account-card {
+    --account-text: #142b2a;
+    --account-muted: #426053;
+    --account-accent: #09624f;
+    --account-action: #21735c;
+    --account-action-hover: #175d49;
+    --account-line: #d0e8db;
+    --account-focus: rgb(33 115 92 / 24%);
+    width: 100%;
+    max-width: 400px;
+    padding: 20px 24px;
+    color: var(--account-text);
+    background-color: #f7faf8;
+    border-color: var(--account-line);
+    opacity: 1;
+}
+
+.account-card .btn-light {
+    --bs-btn-color: var(--account-accent);
+    --bs-btn-bg: #eef7f0;
+    --bs-btn-border-color: #b9d5c5;
+    --bs-btn-hover-color: var(--account-accent);
+    --bs-btn-hover-bg: #ddf0e3;
+    --bs-btn-hover-border-color: #b9d5c5;
+    --bs-btn-active-color: var(--account-accent);
+    --bs-btn-active-bg: #ddf0e3;
+    --bs-btn-active-border-color: #b9d5c5;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.account-compact {
+    padding: 1.5rem;
+}
+
+.account-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 3.5rem;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: .85rem;
+}
+
+.account-heading h1 { margin: 0; overflow-wrap: anywhere; }
+
+.account-heading .account-watermark {
+    display: grid;
+    place-items: center;
+    min-height: 3.5rem;
+    pointer-events: none;
+    color: #6aaa8e;
+    opacity: .18;
+    font-size: 2.85rem;
+    line-height: 1;
+}
+
+.account-intro { margin: 0 0 1rem; color: var(--account-muted); font-size: .92rem; }
+.account-links { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .85rem; font-size: .9rem; }
+
+.account-card .account-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--account-action);
+    --bs-btn-border-color: var(--account-action);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--account-action-hover);
+    --bs-btn-hover-border-color: var(--account-action-hover);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--account-action-hover);
+    --bs-btn-active-border-color: var(--account-action-hover);
+}
+
+.account-card :is(.btn, .btn-close):focus-visible {
+    box-shadow: 0 0 0 0.2rem var(--account-focus);
+    outline: 2px solid var(--account-accent);
+    outline-offset: 2px;
+}
+
+.account-card a:not(.btn) {
+    color: var(--account-accent);
+    text-underline-offset: .15em;
+}
+
+.account-card a:not(.btn):hover {
+    color: var(--account-action-hover);
+}
+
+.account-card a:focus-visible {
+    outline: 2px solid var(--account-accent);
+    outline-offset: 2px;
+}
+
+.account-card .account-status-message,
+.account-card .account-validation-message {
+    width: 100%;
+    height: auto !important;
+    margin: 0 0 1rem;
+    color: #285745;
+    background-color: #eaf6ef;
+    border: 1px solid var(--account-line);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.account-card .account-status-message.alert-warning {
+    color: #664816;
+    background-color: #fff6e3;
+    border-color: #e9d09c;
+}
+
+.account-card .account-validation-message.alert-danger {
+    color: #7c1818;
+    background-color: #fff0f0;
+    border-color: #f1cccc;
+}
+
+.account-card .account-validation-message.validation-summary-valid {
+    display: none;
+}
+
+.account-validation-message ul {
+    display: inline;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.account-validation-message li {
+    display: inline;
+}
+
+.account-validation-message li + li::before {
+    content: " ";
+}
+
+.account-card .form-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--account-text);
+    font-weight: 600;
+    text-align: left;
+}
+
+.account-card input.form-control:not(.btn) {
+    color: var(--account-text);
+    background-color: #fff;
+    border-color: #9bb9a7;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.account-card input.form-control:not(.btn)::placeholder {
+    color: #597167;
+    opacity: 1;
+}
+
+.account-card input.form-control:not(.btn):hover {
+    border-color: var(--account-accent);
+}
+
+.account-card input.form-control:not(.btn):focus {
+    border-color: var(--account-accent);
+    box-shadow: 0 0 0 0.2rem var(--account-focus);
+}
+
+.account-card input.form-control:not(.btn)[readonly] {
+    background-color: #edf4ef;
+}
+
+.account-card input.form-control.input-validation-error:not(.btn) {
+    border-color: #a33a3b;
+}
+
+.account-card .field-validation-error {
+    display: block;
+    margin-top: 0.25rem;
+    text-align: left;
+}
+
+.register-card {
+    padding-top: 16px;
+    padding-bottom: 16px;
+}
+
+.register-card hr.config1 {
+    margin-bottom: 20px;
+}
+
+.register-card hr.config2 {
+    margin-top: 12px;
+    margin-bottom: 6px;
+}
+
+@media screen and (max-width: 576px) {
+    .margi-init {
+        min-height: calc(100vh - 150px);
+    }
+
+    .account-card {
+        padding: 16px;
+    }
+}
+
+.field-validation-error {
+    font-size: 0.875rem;
+}
+
+    .form-group .error-message {
+        color: red;
+        font-size: 0.8em;
+    }

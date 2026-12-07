@@ -1,0 +1,31 @@
+@using System.Text.Json
+@using System.Globalization
+@using WebApp.Services
+
+@{
+    ViewData["Title"] = "Vendedores";
+    var classico = ViewData["Classico"] is true;
+    var administrador = User.IsInRole("Administrador");
+}
+@if (User.IsInRole("Administrador"))
+{
+    <div id="vendedores-token" hidden>@Html.AntiForgeryToken()</div>
+}
+<app-vendedores data-classico="@(classico ? "true" : null)" data-detalhe="@ViewData["Detalhe"]"
+             data-url-exportacoes="@Url.Content("~/script/datatable/datatables.min.js")"
+             data-url-listar="@Url.Action("Listar")"
+             data-url-detalhes="@Url.Action("Details")"
+             data-url-criar="@Url.Action("Criar")"
+             data-url-editar="@Url.Action("Editar")"
+             data-url-excluir="@Url.Action("Excluir")"
+             data-url-foto="@Url.Action("Foto")"
+             data-url-salvar-foto="@Url.Action("SalvarFoto")"
+             data-url-excluir-foto="@Url.Action("ExcluirFoto")"
+             data-url-classico="@(classico ? "/Vendedores" : "/VendedorApi")"
+             data-url-painel="/Projecao"
+             data-url-login="@Url.Action("Login", "Account")"
+             data-foto-padrao="@Url.Content("~/images/padrao.jpg")"
+             data-administrador="@(administrador ? "true" : "false")"
+             aria-label="Vendedores">
+        <p role="status">Carregando vendedores…</p>
+    </app-vendedores>

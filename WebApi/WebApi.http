@@ -1,0 +1,14 @@
+@WebApi_HostAddress = http://localhost:5152
+
+GET {{WebApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+# Consulte o detalhe cadastral com um token JWT de uma conta autorizada.
+@token = cole-o-token-aqui
+GET {{WebApi_HostAddress}}/api/v1/vendedor/1
+Accept: application/json
+Authorization: Bearer {{token}}
+
+###

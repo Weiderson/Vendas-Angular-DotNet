@@ -1,0 +1,100 @@
+@switch (tipo) {
+  @case ('menu') {
+    <nav class="navbar navbar-expand-lg navbar-light navbar-bg-white-blu border-bottom box-shadow mb-3">
+      <div class="container-fluid">
+        <button type="button" class="navbar-toggler" aria-controls="navbarSupportedContent"
+                aria-label="Alternar navegação" [attr.aria-expanded]="aberto()" (click)="aberto.set(!aberto())">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div id="navbarSupportedContent" class="navbar-collapse justify-content-between collapse" [class.show]="aberto()">
+          <ul class="navbar-nav flex-grow-1">
+            @for (item of itens; track item.url) {
+              <li class="nav-item"><a class="nav-link text-light text_sh2" [href]="item.url"
+                [class.nav-current]="config.atual === item.controller"
+                [attr.aria-current]="config.atual === item.controller ? 'page' : null">{{ item.nome.toUpperCase() }}</a></li>
+            }
+          </ul>
+          <ul class="navbar-nav ms-auto navbar-user-nav">
+            @if (config.usuario) {
+              <li class="nav-item"><span class="navbar-user-name" [title]="config.usuario">{{ config.usuario }}</span></li>
+              <li class="nav-item">
+                <form action="/Account/Logout" method="post">
+                  <input type="hidden" name="__RequestVerificationToken" [value]="csrf">
+                  <button type="submit" class="nav-link navbar-logout" title="Sair" aria-label="Sair">
+                    <i class="fa-solid fa-right-from-bracket fa-lg" aria-hidden="true"></i>
+                  </button>
+                </form>
+              </li>
+            } @else {
+              <li class="nav-item"><a class="nav-link navbar-login" href="/Account/Login" aria-label="Entrar" title="Entrar">
+                <i class="fa-solid fa-right-to-bracket fa-lg" aria-hidden="true"></i>
+              </a></li>
+            }
+          </ul>
+        </div>
+      </div>
+    </nav>
+  }
+  @case ('rodape') {
+    <div class="container text-center">© {{ config.ano }} · Vendas · <a class="text-light text_sh2" href="/MyFeature/About">Sobre o autor</a></div>
+  }
+  @case ('aviso') {
+    <div class="alert alert-info" role="status">Perfil de consulta: alterações são restritas a administradores.</div>
+  }
+  @case ('inicio') {
+    <div class="home-page">
+      @if (!config.existeAdmin || config.aviso) {
+        <div class="home-profile-status">
+          @if (!config.existeAdmin) { <div class="alert alert-warning" role="status">Nenhum administrador configurado. Consulte o README.md para configurar o primeiro acesso.</div> }
+          @if (config.aviso) { <div class="alert alert-info" role="status">Perfil de consulta: alterações são restritas a administradores.</div> }
+        </div>
+      }
+      <section class="about-section home-section" aria-labelledby="home-title">
+        <div class="about-card home-card">
+          <div class="about-icon" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></div>
+          <h1 id="home-title" class="about-title home-title">Painel de Vendas</h1>
+          <div class="home-actions">
+            <div class="home-primary-actions">
+              <a class="home-action home-action-primary" href="/Projecao"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Abrir projeção</a>
+              <a class="home-action home-demo-link" href="/Demonstracao">Ver demonstração</a>
+            </div>
+            @for (item of atalhos; track item.url) {
+              <a class="home-action" [href]="item.url"><i [class]="'fa-solid ' + item.icone" aria-hidden="true"></i> {{ item.nome }}</a>
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+  }
+  @case ('sobre') {
+    <section class="about-section" aria-labelledby="about-title">
+      <div class="about-card">
+        <div class="about-author-photo-frame"><img class="about-author-photo" src="/images/autor.jpg"
+          alt="Foto de Weiderson Mendes Queiroz" width="160" height="160" decoding="async"></div>
+        <h1 id="about-title" class="about-title about-name">Weiderson Mendes Queiroz</h1>
+        <p class="about-author-intro">Desenvolvi o Vendas para acompanhar resultados e metas comerciais.</p>
+        <div class="about-contact"><div class="about-links">
+          <a class="about-link" href="https://github.com/weiderson" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i><span>GitHub</span></a>
+          <a class="about-link" href="https://www.linkedin.com/in/weiderson/" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i><span>LinkedIn</span></a>
+          <a class="about-link" href="mailto:weiderson@protonmail.com"><i class="fa-regular fa-envelope" aria-hidden="true"></i><span>E-mail</span></a>
+        </div></div>
+      </div>
+    </section>
+  }
+  @case ('erro') {
+    <div class="api-error-page"><section class="api-error-card" role="alert">
+      <header class="api-error-header">
+        <span class="api-error-icon" aria-hidden="true"><i class="fa-solid fa-triangle-exclamation"></i></span>
+        <div><h1>Ocorreu um erro durante a requisição.</h1><p>A solicitação não pôde ser concluída.</p></div>
+      </header>
+      @if (config.erro; as erro) {
+        <div class="api-error-content"><dl class="api-error-details">
+          <div><dt>Código de status</dt><dd><code>{{ erro.statusCode }}</code></dd></div>
+          <div><dt>URL</dt><dd><code>{{ erro.url }}</code></dd></div>
+          <div><dt>Serviço</dt><dd><code>{{ erro.site }}</code></dd></div>
+          <div><dt>Mensagem</dt><dd><code>{{ erro.mensagem }}</code></dd></div>
+        </dl></div>
+      }
+    </section></div>
+  }
+}

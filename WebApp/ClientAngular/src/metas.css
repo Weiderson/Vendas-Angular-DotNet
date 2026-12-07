@@ -1,0 +1,33 @@
+app-metas .mt-search input { max-width: 9rem; }
+app-metas .mt-form { display: grid; gap: .75rem; }
+app-metas .mt-form label { display: grid; gap: .35rem; font-weight: 650; }
+app-metas .mt-form input {
+  width: 100%;
+  min-height: 2.65rem;
+  border: 1px solid #a5bcb6;
+  border-radius: .55rem;
+  background: #fff;
+  color: var(--pd-text);
+  font: inherit;
+  padding: .45rem .7rem;
+}
+app-metas .mt-form input[readonly] { background: var(--pd-bg); }
+app-metas .mt-actions { justify-content: flex-end; }
+app-metas .mt-list-actions { justify-content: flex-end; margin-bottom: .7rem; }
+app-metas .mt-goal-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .75rem;
+}
+app-metas .mt-goal-fields input { min-width: 0; width: 100%; }
+app-metas .mt-allocation summary { cursor: pointer; color: var(--pd-primary); margin-top: .7rem; }
+app-metas .mt-allocation-table { min-width: 27rem; }
+app-metas .mt-allocation ul { list-style: none; padding: 0; margin: .5rem 0 0; }
+app-metas .mt-allocation li { display: flex; justify-content: space-between; gap: .7rem; padding: .35rem 0; }
+app-metas .mt-allocation li span { min-width: 0; overflow-wrap: anywhere; }
+app-metas .mt-allocation li strong { white-space: nowrap; }
+@media (max-width: 520px) {
+  app-metas .mt-allocation,
+  app-metas .mt-allocation-table { min-width: 0; }
+  app-metas .mt-allocation-table .mt-group-aux { display: none; }
+}

@@ -1,0 +1,14 @@
+app-usuarios .us-filters { align-items: flex-end; }
+app-usuarios .us-table :is(th, td) { overflow-wrap: anywhere; }
+app-usuarios .us-form { display: grid; gap: .8rem; }
+app-usuarios .us-form label { display: grid; gap: .35rem; font-weight: 650; }
+app-usuarios .us-form select {
+  width: 100%;
+  min-height: 2.65rem;
+  border: 1px solid #a5bcb6;
+  border-radius: .55rem;
+  padding: .45rem .7rem;
+  color: var(--pd-text);
+  background: #fff;
+  font: inherit;
+}

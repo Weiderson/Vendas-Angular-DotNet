@@ -1,0 +1,29 @@
+@using System.Text.Json
+@using System.Globalization
+@using WebApp.Services
+
+@{
+    ViewData["Title"] = "Projeção de vendas";
+    var classico = ViewData["Classico"] is true;
+
+}
+@if (User.IsInRole("Administrador"))
+{
+    <div id="painel-token" hidden>@Html.AntiForgeryToken()</div>
+}
+<app-painel data-classico="@(classico ? "true" : null)" data-detalhe="@ViewData["Detalhe"]"
+             data-url-dados="@Url.Action("DadosPainelReact", "VendedorApp")"
+             data-url-classico="@(classico ? "/Projecao" : "/VendedorApp")"
+             data-url-login="@Url.Action("Login", "Account")"
+             data-url-metas="/Metas"
+             data-url-vendas="/Vendas"
+             data-url-cadastro="/Vendedores"
+             data-url-detalhes="@Url.Action("DetalhesReact", "VendedorApp")"
+             data-url-desativar="@Url.Action("Delete", "VendedorApp")"
+             data-url-reativar="@Url.Action("Reactivate", "VendedorApp")"
+             data-url-exportacoes="@Url.Content("~/script/datatable/datatables.min.js")"
+             data-foto-padrao="@Url.Content("~/images/padrao.jpg")"
+             data-editar-meta="@(User.IsInRole(PerfisAcesso.Administrador) ? "true" : "false")"
+             aria-label="Projeção de vendas">
+        <p role="status">Carregando painel…</p>
+    </app-painel>

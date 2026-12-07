@@ -1,0 +1,40 @@
+app-vendedores .vr-filters { align-items: flex-end; }
+app-vendedores .vr-filters .pd-search { flex: 1 1 16rem; }
+app-vendedores .vr-form, app-vendedores .vr-field { display: grid; gap: .45rem; }
+app-vendedores .vr-form { gap: .8rem; }
+app-vendedores .vr-field label { font-weight: 650; }
+app-vendedores .vr-field :is(input, select) {
+  width: 100%;
+  min-height: 2.65rem;
+  border: 1px solid #a5bcb6;
+  border-radius: .55rem;
+  background: #fff;
+  color: var(--pd-text);
+  font: inherit;
+  padding: .45rem .7rem;
+}
+app-vendedores .vr-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .8rem;
+}
+app-vendedores .vr-table td { overflow-wrap: anywhere; }
+app-vendedores .vr-profile { margin-bottom: 1rem; overflow-wrap: anywhere; }
+app-vendedores .vr-profile img {
+  width: 7rem;
+  height: 7rem;
+  flex: 0 0 7rem;
+  border: 1px solid var(--pd-line);
+  background: var(--pd-bg);
+}
+app-vendedores .pd-detail-metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+app-vendedores .pd-detail-metrics dd { overflow-wrap: anywhere; }
+app-vendedores .vr-action-popup .pd-dialog { width: min(calc(100vw - 1rem), 24rem); }
+app-vendedores .vr-action-choices { display: flex; flex-wrap: wrap; gap: .55rem; }
+app-vendedores .vr-action-choices .pd-action { flex: 1 1 auto; gap: .4rem; }
+app-vendedores .vr-help { color: var(--pd-muted); margin: 0; }
+app-vendedores .vr-danger { border-color: #a33a3b; color: #fff; background: #a33a3b; }
+app-vendedores .vr-danger:hover { background: #7e292c; }
+@media (max-width: 520px) {
+  app-vendedores .vr-fields { grid-template-columns: minmax(0, 1fr); }
+}

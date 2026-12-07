@@ -1,0 +1,7 @@
+@{
+    ViewData["Title"] = "Projeção de vendas";
+    ViewData["Classico"] = true;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Detalhe"] = ViewContext.RouteData.Values["id"] ?? Context.Request.Query["id"].ToString();
+}
+@await Html.PartialAsync("React")

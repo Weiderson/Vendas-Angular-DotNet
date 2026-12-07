@@ -1,0 +1,78 @@
+<section class="pd-shell">
+  <header class="pd-header">
+    <div class="pd-title-row"><h1>Metas anuais</h1><a class="pd-classic-link" [href]="rotas['urlClassico']">
+      {{ rotas['classico'] ? 'Voltar às metas' : 'Versão clássica' }}</a></div>
+    <div class="pd-links"><a class="pd-action" [href]="rotas['urlPainel']">Projeção de vendas</a>
+      @if (admin) { <button type="button" class="pd-action pd-action-primary" (click)="abrir()">Nova meta</button> }
+    </div>
+  </header>
+  @if (aviso()) { <p role="status">{{ aviso() }}</p> }
+  @if (erro()) { <p class="pd-error" role="alert">{{ erro() }} <button type="button" class="pd-action" (click)="carregar()">Tentar novamente</button></p> }
+  <div class="pd-card pd-table-card">
+    <div class="pd-toolbar">
+      <label>Buscar ano <input type="search" [value]="busca()" (input)="busca.set($any($event.target).value); pagina.set(0)"></label>
+      <app-exportacao [desabilitado]="!linhas().length" (exportar)="exportar($event)" />
+    </div>
+    @if (carregando()) { <p role="status">Carregando metas…</p> }
+    @if (visiveis().length) {
+      <div class="pd-table-scroll"><table class="pd-table">
+        <thead><tr><th><button type="button" class="pd-sort" (click)="ordenar('ano')">Ano</button></th>
+          <th><button type="button" class="pd-sort" (click)="ordenar('valor')">Meta anual</button></th><th>Acréscimo para externos</th><th>Ações</th></tr></thead>
+        <tbody>@for (meta of visiveis(); track meta.ano) {
+          <tr><th scope="row">{{ meta.ano }}</th><td>{{ moedaInteira.format(meta.valor) }}</td>
+            <td>{{ meta.percentualExterno == null ? '—' : meta.percentualExterno + '%' }}</td>
+            <td><div class="pd-row-actions">
+              <a class="pd-icon-action" [href]="painel(meta.ano)" title="Ver projeção"
+                 [attr.aria-label]="'Ver projeção de ' + meta.ano"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></a>
+              @if (admin) {
+                <button type="button" class="pd-icon-action" (click)="abrir(meta)" title="Editar meta"
+                        [attr.aria-label]="'Editar meta de ' + meta.ano"><i class="fa-solid fa-pencil" aria-hidden="true"></i></button>
+              }
+            </div></td></tr>
+        }</tbody>
+      </table></div>
+      <app-paginacao [pagina]="pagina()" [tamanho]="tamanho()" [paginas]="paginas()"
+        (paginaMudou)="pagina.set($event)" (tamanhoMudou)="tamanho.set($event); pagina.set(0)" />
+    } @else if (!carregando()) { <p class="pd-empty">Nenhuma meta encontrada.</p> }
+  </div>
+</section>
+
+@if (aberto()) {
+  <app-dialogo [titulo]="editando() ? 'Editar meta anual' : 'Nova meta anual'" [ocupado]="ocupado()" (fechar)="fechar()">
+    <form class="pd-dialog-body mt-form" (submit)="salvar($event)">
+      <div class="mt-goal-fields">
+        <label>Ano <input name="ano" type="number" min="1000" max="9998" step="1" required
+          [readOnly]="editando()" [disabled]="ocupado()" [value]="ano()" (input)="ano.set($any($event.target).value); atualizarPrevia()"></label>
+        <label>Meta geral do ano (R$) <input name="valor" type="number" min="1" max="2147483647" step="1" required
+          [disabled]="ocupado()" [value]="valor()" (input)="valor.set($any($event.target).value); atualizarPrevia()"></label>
+        <label>Acréscimo por vendedor externo (%) <input name="percentualExterno" type="number" min="0" max="1000" step="0.01" required
+          [disabled]="ocupado()" [value]="acrescimo()" (input)="acrescimo.set($any($event.target).value); atualizarPrevia()"></label>
+      </div>
+      <p>O percentual aumenta a meta individual dos externos. A soma dos grupos fecha na meta geral.</p>
+      @if (calculando()) { <p role="status">Calculando prévia…</p> }
+      @if (previa(); as rateio) {
+        <section class="mt-allocation" aria-label="Prévia do rateio">
+          <h3>Metas por grupo</h3>
+          <div class="pd-table-scroll"><table class="pd-table mt-allocation-table">
+            <thead><tr><th>Grupo</th><th>Vendedores</th><th>Por vendedor (média)</th><th>Meta do grupo</th></tr></thead>
+            <tbody>@for (item of grupos(); track item.nome) {
+              <tr><th scope="row">{{ item.nome }}</th><td>{{ item.pessoas }}</td>
+                <td>{{ item.pessoas ? moeda.format(item.total / item.pessoas / 100) : '—' }}</td><td>{{ moeda.format(item.total / 100) }}</td></tr>
+            }</tbody>
+            <tfoot><tr><th scope="row">Total</th><td></td><td></td><td>{{ moeda.format((grupos()[0].total + grupos()[1].total) / 100) }}</td></tr></tfoot>
+          </table></div>
+          <details><summary>Ver metas por vendedor</summary>
+            <ul>@for (item of rateio.vendedores; track item.vendedor.id) {
+              <li>{{ item.vendedor.nome }} ({{ item.vendedor.externo ? 'Externo' : 'Interno' }}) <strong>{{ moeda.format(item.centavos / 100) }}</strong></li>
+            }</ul>
+          </details>
+        </section>
+      }
+      @if (erroFormulario()) { <p class="pd-error" role="alert">{{ erroFormulario() }}</p> }
+      <div class="pd-dialog-actions">
+        <button type="button" class="pd-action" (click)="fechar()" [disabled]="ocupado()">Cancelar</button>
+        <button type="submit" class="pd-action pd-action-primary" [disabled]="ocupado() || !previa()">Salvar meta</button>
+      </div>
+    </form>
+  </app-dialogo>
+}

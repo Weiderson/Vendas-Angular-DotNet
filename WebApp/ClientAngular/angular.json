@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "cli": {
+    "packageManager": "pnpm",
+    "analytics": false
+  },
+  "projects": {
+    "vendas": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": false,
+            "tsConfig": "tsconfig.json",
+            "outputPath": {
+              "base": "../wwwroot/angular-vendas",
+              "browser": ""
+            },
+            "outputHashing": "none",
+            "styles": [
+              "src/painel.css",
+              "src/vendas.css",
+              "src/metas.css",
+              "src/vendedores.css",
+              "src/usuarios.css",
+              "src/styles.css"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

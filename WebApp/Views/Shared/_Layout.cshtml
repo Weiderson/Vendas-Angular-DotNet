@@ -1,0 +1,46 @@
+@using System.Text.Json
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var admin = User.IsInRole("Administrador");
+    var config = JsonSerializer.Serialize(new { atual = controller, usuario = autenticado ? User.Identity?.Name : null, admin }, JsonSerializerOptions.Web);
+    var mostrarAviso = autenticado && !admin
+        && (controller is "VendedorApp" or "VendaApi" or "VendedorApi" or "ProjecaoApi")
+        && (action is "Index" or "React" or "Angular")
+        && !ViewContext.View.Path.EndsWith("ErroAPI.cshtml", StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(controller == "Home" && action == "Index" ? ViewData["Title"] : $"{ViewData["Title"]} - Vendas")</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/cards.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/angular-vendas/styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    @if (autenticado)
+    {
+        <div id="sessao-token" hidden>@Html.AntiForgeryToken()</div>
+    }
+    <header><app-site data-pagina="menu" data-config="@config"></app-site></header>
+    <div class="container page-content"><main id="main-content" class="pb-3">
+        @if (mostrarAviso)
+        {
+            <app-site data-pagina="aviso"></app-site>
+        }
+        @RenderBody()
+    </main></div>
+    <footer class="border-top footer text-muted"><app-site data-pagina="rodape" data-config="@JsonSerializer.Serialize(new { ano = DateTime.Now.Year })"></app-site></footer>
+    <noscript>Ative o JavaScript para usar o sistema.</noscript>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script type="module" src="~/angular-vendas/main.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,44 @@
+app-vendas {
+  display: block;
+}
+
+app-vendas .angular-vendas-dialog {
+  width: min(32rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  color: var(--pd-text);
+  background: var(--pd-white);
+  border: 1px solid var(--pd-line);
+  border-radius: 1rem;
+}
+
+app-vendas .angular-vendas-dialog::backdrop {
+  background: rgb(20 43 42 / 45%);
+}
+
+app-vendas .angular-vendas-dialog form {
+  display: grid;
+  gap: .55rem;
+  margin-top: 1rem;
+}
+
+app-vendas .angular-vendas-dialog input {
+  min-height: 2.65rem;
+  padding: .45rem .7rem;
+  border: 1px solid #a5bcb6;
+  border-radius: .55rem;
+  font: inherit;
+  color: inherit;
+  background: white;
+}
+
+app-vendas .angular-vendas-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .6rem;
+  margin-top: .75rem;
+}
+
+:is(app-site, app-conta, app-painel, app-vendas, app-vendedores, app-metas, app-usuarios) { display: block; }
+:is(app-painel, app-vendas, app-vendedores, app-metas, app-usuarios)[data-classico] .pd-table tbody tr:nth-child(odd) { background: #edf5ee; }
+:is(app-painel, app-vendas, app-vendedores, app-metas, app-usuarios)[data-classico] .pd-table :is(th,td) { border: 1px solid #d4e4db; }

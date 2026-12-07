@@ -1,0 +1,14 @@
+@model WebApp.ViewModels.RegisterViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Criar conta";
+    var status = TempData["StatusMessage"] as string ?? ViewData["messagem"] as string;
+    var valores = new Dictionary<string, string> { ["Email"] = Model?.Email ?? "", ["Name"] = Model?.Name ?? "" };
+    var erros = ViewData.ModelState
+        .Where(item => item.Value?.Errors.Count > 0)
+        .ToDictionary(item => item.Key, item => item.Value!.Errors.Select(erro =>
+            string.IsNullOrEmpty(erro.ErrorMessage) ? "Confira os dados informados." : erro.ErrorMessage));
+    var configuracao = JsonSerializer.Serialize(new { valores, erros, status, estadoErro = TempData["StatusIsError"] is true }, JsonSerializerOptions.Web);
+}
+ <div id="conta-token" hidden>@Html.AntiForgeryToken()</div>
+<app-conta data-pagina="Register" data-config="@configuracao"></app-conta>
