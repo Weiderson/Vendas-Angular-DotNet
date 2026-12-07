@@ -1,19 +1,31 @@
 <section class="pd-shell">
   <header class="pd-header">
-    <div class="pd-title-row"><h1>Metas anuais</h1><a class="pd-classic-link" [href]="rotas['urlClassico']">
-      {{ rotas['classico'] ? 'Voltar às metas' : 'Versão clássica' }}</a></div>
+    <div class="pd-title-row">
+      <h1>Metas anuais</h1>
+      @if (rotas['classico']) { <span class="pd-classic-badge">Versão clássica</span><a class="pd-classic-link" [href]="rotas['urlClassico']">Voltar à versão atual</a> }
+    </div>
     <div class="pd-links"><a class="pd-action" [href]="rotas['urlPainel']">Projeção de vendas</a>
       @if (admin) { <button type="button" class="pd-action pd-action-primary" (click)="abrir()">Nova meta</button> }
     </div>
   </header>
-  @if (aviso()) { <p role="status">{{ aviso() }}</p> }
-  @if (erro()) { <p class="pd-error" role="alert">{{ erro() }} <button type="button" class="pd-action" (click)="carregar()">Tentar novamente</button></p> }
+  @if (aviso(); as atual) { <app-aviso [tipo]="atual.tipo" [mensagem]="atual.mensagem" [temporario]="true" (fechado)="aviso.set(null)" /> }
+  @if (erro()) {
+    <app-aviso tipo="erro" [mensagem]="erro()">
+      <button acao-aviso class="pd-action" type="button" (click)="carregar()">Tentar novamente</button>
+    </app-aviso>
+  }
+  @if (erroExportacao()) { <app-aviso tipo="erro" [mensagem]="erroExportacao()" (fechado)="erroExportacao.set('')" /> }
   <div class="pd-card pd-table-card">
     <div class="pd-toolbar">
-      <label>Buscar ano <input type="search" [value]="busca()" (input)="busca.set($any($event.target).value); pagina.set(0)"></label>
-      <app-exportacao [desabilitado]="!linhas().length" (exportar)="exportar($event)" />
+      <div class="pd-toolbar-fields mt-search">
+        <label>Buscar ano <input type="search" [value]="busca()" (input)="busca.set($any($event.target).value); pagina.set(0)"></label>
+      </div>
+      <div class="pd-toolbar-actions"><app-exportacao [desabilitado]="!linhas().length" (exportar)="exportar($event)" /></div>
     </div>
     @if (carregando()) { <p role="status">Carregando metas…</p> }
+    @if (!carregando() && !erro()) {
+      <p class="pd-results-count" aria-live="polite">{{ linhas().length }} de {{ metas().length }} registros</p>
+    }
     @if (visiveis().length) {
       <div class="pd-table-scroll"><table class="pd-table">
         <thead><tr><th><button type="button" class="pd-sort" (click)="ordenar('ano')">Ano</button></th>
@@ -68,7 +80,7 @@
           </details>
         </section>
       }
-      @if (erroFormulario()) { <p class="pd-error" role="alert">{{ erroFormulario() }}</p> }
+      @if (erroFormulario()) { <app-aviso tipo="erro" [mensagem]="erroFormulario()" (fechado)="erroFormulario.set('')" /> }
       <div class="pd-dialog-actions">
         <button type="button" class="pd-action" (click)="fechar()" [disabled]="ocupado()">Cancelar</button>
         <button type="submit" class="pd-action pd-action-primary" [disabled]="ocupado() || !previa()">Salvar meta</button>

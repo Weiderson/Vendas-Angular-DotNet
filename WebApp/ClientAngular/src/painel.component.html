@@ -1,7 +1,7 @@
 <div class="pd-shell">
   <header class="pd-header">
     <div class="pd-title-row"><h1>Projeção de vendas</h1>
-      @if (!demo) { <a class="pd-classic-link" [href]="rotaAno(rotas['urlClassico'], true)">{{ rotas['classico'] ? 'Voltar à projeção' : 'Versão clássica' }}</a> }
+      @if (!demo && rotas['classico']) { <span class="pd-classic-badge">Versão clássica</span><a class="pd-classic-link" [href]="rotaAno(rotas['urlClassico'], true)">Voltar à versão atual</a> }
     </div>
     <div class="pd-period">
       <label for="pd-year">Ano</label>
@@ -20,10 +20,15 @@
       <a class="pd-action" [href]="rotas['urlCadastro']">Cadastro de vendedores</a>
     }
   </div>
-  <div class="pd-feedback" role="status">
-    @if (aviso()) { <p>{{ aviso() }}</p> }
-    @if (carregando()) { <p>{{ painel() ? 'Atualizando painel…' : 'Carregando painel…' }}</p> }
-    @if (erro()) { <div class="pd-error">{{ erro() }} <button class="pd-action" type="button" (click)="carregar()">Tentar novamente</button></div> }
+  <div class="pd-feedback">
+    @if (aviso()) { <app-aviso tipo="sucesso" [mensagem]="aviso()" [temporario]="true" (fechado)="aviso.set('')" /> }
+    @if (carregando()) { <p role="status">{{ painel() ? 'Atualizando painel…' : 'Carregando painel…' }}</p> }
+    @if (erro()) {
+      <app-aviso tipo="erro" [mensagem]="erro()" (fechado)="erro.set('')">
+        <button acao-aviso class="pd-action" type="button" (click)="carregar()">Tentar novamente</button>
+      </app-aviso>
+    }
+    @if (erroExportacao()) { <app-aviso tipo="erro" [mensagem]="erroExportacao()" (fechado)="erroExportacao.set('')" /> }
   </div>
 
   @if (painel(); as dados) {
@@ -52,14 +57,18 @@
     </section>
 
     <section class="pd-card pd-sellers" aria-labelledby="pd-sellers-heading">
-      <div class="pd-table-heading"><div><h2 id="pd-sellers-heading">Vendedores</h2><p>{{ linhas().length }} de {{ dados.vendedores.length }} na seleção</p></div>
-        <div class="pd-search" aria-label="Filtros de vendedores">
-          <label for="pd-name">Buscar vendedor</label>
-          <input id="pd-name" type="search" placeholder="Nome ou e-mail" [value]="busca()" (input)="busca.set($any($event.target).value); pagina.set(0)">
-          @if (!demo) { <label class="pd-checkbox"><input type="checkbox" [checked]="inativos()" (change)="inativos.set($any($event.target).checked); pagina.set(0); carregar()"> Incluir vendedores inativos</label> }
+      <div class="pd-table-heading">
+        <div>
+          <h2 id="pd-sellers-heading">Vendedores</h2>
+          <p>{{ linhas().length }} de {{ dados.vendedores.length }} na seleção</p>
         </div>
+        @if (!demo) { <app-exportacao [desabilitado]="exportando() || !linhas().length" (exportar)="exportar($event)" /> }
       </div>
-      @if (!demo) { <app-exportacao [desabilitado]="exportando() || !linhas().length" (exportar)="exportar($event)" /> }
+      <div class="pd-search" role="group" aria-label="Filtros de vendedores">
+        <label for="pd-name">Buscar vendedor</label>
+        <input id="pd-name" type="search" placeholder="Nome ou e-mail" [value]="busca()" (input)="busca.set($any($event.target).value); pagina.set(0)">
+        @if (!demo) { <label class="pd-checkbox"><input type="checkbox" [checked]="inativos()" (change)="inativos.set($any($event.target).checked); pagina.set(0); carregar()"> Incluir vendedores inativos</label> }
+      </div>
       @if (visiveis().length) {
         <div class="pd-table-scroll" tabindex="0"><table class="pd-table">
           <thead><tr>
@@ -99,17 +108,29 @@
 
     <details class="pd-card pd-disclosure"><summary>Detalhes da projeção</summary>
       <div class="pd-projection-details">
-        <section><h2>Melhores desempenhos</h2><ol>@for (item of ranking(); track item.id) {
-          <li><button type="button" class="pd-text-button" (click)="abrirDetalhe(item)">{{ item.nomeCompleto }}</button> · {{ moeda.format(item.valorTotal) }}</li>
-        }</ol></section>
-        <section><h2>Metas e premissas</h2><dl>
-          @if (!dados.metasPorGrupo) {
-            <dt>Meta por vendedor ativo</dt><dd>{{ moeda.format(dados.projecaoIndividual) }}</dd>
-            <dt>Meta individual original</dt><dd>{{ moeda.format(dados.projecaoIndividualOriginal) }}</dd>
-          }
-          <dt>Vendedores planejados</dt><dd>{{ dados.quantidadeVendedoresPlanejada }}</dd>
-          <dt>Vendas de inativos no ano</dt><dd>{{ moeda.format(dados.vendasInativosAno) }}</dd>
-        </dl></section>
+        <section class="pd-ranking">
+          <h2>Maiores vendas do ano</h2>
+          <ol>
+            @for (item of ranking(); track item.id) {
+              <li><div class="pd-projection-row">
+                <button type="button" class="pd-text-button" (click)="abrirDetalhe(item)">{{ item.nomeCompleto }}</button>
+                <strong>{{ moeda.format(item.valorTotal) }}</strong>
+              </div></li>
+            }
+          </ol>
+          @if (!ranking().length) { <p>Nenhum vendedor ativo registrou vendas neste ano.</p> }
+        </section>
+        <section>
+          <h2>Dados da projeção</h2>
+          <dl>
+            @if (!dados.metasPorGrupo) {
+              <div class="pd-projection-row"><dt>Meta por vendedor ativo</dt><dd>{{ moeda.format(dados.projecaoIndividual) }}</dd></div>
+              <div class="pd-projection-row"><dt>Meta individual original</dt><dd>{{ moeda.format(dados.projecaoIndividualOriginal) }}</dd></div>
+            }
+            <div class="pd-projection-row"><dt>Vendedores previstos na meta</dt><dd>{{ dados.quantidadeVendedoresPlanejada }}</dd></div>
+            <div class="pd-projection-row"><dt>Vendas de vendedores inativos</dt><dd>{{ moeda.format(dados.vendasInativosAno) }}</dd></div>
+          </dl>
+        </section>
       </div>
     </details>
   }
@@ -121,9 +142,9 @@
 </ng-template>
 
 @if (vendedorDetalhe(); as vendedor) {
-  <app-dialogo [titulo]="'Vendas de ' + (detalhe()?.nomeCompleto || vendedor.nomeCompleto)" (fechar)="fecharDetalhe()">
+  <app-dialogo [titulo]="'Vendas de ' + (detalhe()?.nomeCompleto || vendedor.nomeCompleto)" icone="fa-chart-column" (fechar)="fecharDetalhe()">
     <div class="pd-dialog-body">
-      @if (erroDialogo()) { <p class="pd-error" role="alert">{{ erroDialogo() }}</p> }
+      @if (erroDialogo()) { <app-aviso tipo="erro" [mensagem]="erroDialogo()" /> }
       @if (detalhe(); as item) {
         <div class="pd-profile pd-sales-profile"><img [src]="item.foto || rotas['fotoPadrao']" [alt]="item.foto ? 'Foto de ' + item.nomeCompleto : ''" width="64" height="64">
           <div><strong>{{ item.nomeCompleto }}</strong><p>{{ item.situacao }} · {{ item.ano }}</p></div></div>
@@ -158,7 +179,7 @@
       @if (meta() > 0) {
         <p>{{ painel()?.metasPorGrupo?.length ? 'A equipe e as metas do rateio salvo para este ano permanecem as mesmas.' : 'A meta dos vendedores ativos será recalculada.' }}</p>
       }
-      @if (erroDialogo()) { <p class="pd-error" role="alert">{{ erroDialogo() }}</p> }
+      @if (erroDialogo()) { <app-aviso tipo="erro" [mensagem]="erroDialogo()" (fechado)="erroDialogo.set('')" /> }
       <div class="pd-dialog-actions">
         <button class="pd-action" type="button" (click)="vendedorStatus.set(null)" [disabled]="ocupado()">Cancelar</button>
         <button class="pd-action pd-action-primary" type="button" (click)="alterarStatus(item)" [disabled]="ocupado()">{{ item.inativo ? 'Reativar' : 'Inativar' }}</button>

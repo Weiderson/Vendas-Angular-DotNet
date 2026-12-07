@@ -55,6 +55,7 @@ public sealed class UsuariosController(
         try
         {
             var alterado = await gerenciador.DefinirPerfilAsync(conta, perfil);
+            TempData["PerfilSemAlteracao"] = !alterado;
             TempData["PerfilMensagem"] = alterado
                 ? "Perfil atualizado. A conta precisará entrar novamente."
                 : "A conta já possui esse perfil.";

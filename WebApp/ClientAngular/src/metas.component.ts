@@ -1,5 +1,6 @@
 import { Component, ElementRef, DestroyRef, computed, inject, signal } from '@angular/core';
-import { DialogoComponent, ExportacaoComponent, Formato, PaginacaoComponent } from './controles.component';
+import { AvisoComponent, DialogoComponent, ExportacaoComponent, Formato, PaginacaoComponent } from './controles.component';
+import type { Confirmacao } from './controles.component';
 import { exportTable } from './exportacoes.js';
 import { consultar, mensagem, moeda, rota, token } from './interface';
 
@@ -10,7 +11,7 @@ const moedaInteira = new Intl.NumberFormat('pt-BR', { style: 'currency', currenc
 
 @Component({
   selector: 'app-metas',
-  imports: [DialogoComponent, ExportacaoComponent, PaginacaoComponent],
+  imports: [AvisoComponent, DialogoComponent, ExportacaoComponent, PaginacaoComponent],
   templateUrl: './metas.component.html',
 })
 export class MetasComponent {
@@ -27,7 +28,8 @@ export class MetasComponent {
   protected readonly ordem = signal(-1);
   protected readonly carregando = signal(true);
   protected readonly erro = signal('');
-  protected readonly aviso = signal('');
+  protected readonly aviso = signal<Confirmacao | null>(null);
+  protected readonly erroExportacao = signal('');
   protected readonly aberto = signal(false);
   protected readonly editando = signal(false);
   protected readonly ano = signal('');
@@ -132,7 +134,9 @@ export class MetasComponent {
     this.ocupado.set(true);
     try {
       await this.enviar('urlRateio', 'PUT', ano, corpo);
-      this.aviso.set(this.editando() ? 'Meta e rateio atualizados.' : 'Meta e rateio cadastrados.');
+      this.aviso.set(this.editando()
+        ? { mensagem: 'Meta e rateio atualizados.', tipo: 'edicao' }
+        : { mensagem: 'Meta e rateio cadastrados.', tipo: 'sucesso' });
       this.fechar();
       await this.carregar();
     } catch (erro) {
@@ -147,11 +151,12 @@ export class MetasComponent {
   }
 
   protected async exportar(formato: Formato) {
+    this.erroExportacao.set('');
     try {
       await exportTable(formato, {
         columns: ['Ano', 'Meta anual', 'Acréscimo para externos'], rows: this.linhas().map(m => [m.ano, m.valor, m.percentualExterno ?? '—']),
         title: 'Metas anuais', sheetName: 'Metas', fileName: 'metas', dependencyUrl: this.rotas['urlExportacoes'] ?? '',
       });
-    } catch (erro) { this.erro.set(mensagem(erro, 'Não foi possível exportar as metas.')); }
+    } catch (erro) { this.erroExportacao.set(mensagem(erro, 'Não foi possível exportar as metas.')); }
   }
 }

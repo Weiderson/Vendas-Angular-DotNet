@@ -1,4 +1,5 @@
 import { Component, ElementRef, inject, signal } from '@angular/core';
+import { AvisoComponent } from './controles.component';
 import { dados, token } from './interface';
 
 type Site = {
@@ -21,6 +22,7 @@ const menu = [
 
 @Component({
   selector: 'app-site',
+  imports: [AvisoComponent],
   templateUrl: './site.component.html',
 })
 export class SiteComponent {

@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, DestroyRef, computed, inject, signal } from '@angular/core';
-import { DialogoComponent, ExportacaoComponent, Formato, PaginacaoComponent } from './controles.component';
+import { AvisoComponent, DialogoComponent, ExportacaoComponent, Formato, PaginacaoComponent } from './controles.component';
 import { exportSellers } from './exportacoes.js';
 import { consultar, grupo, mensagem, moeda, percentual, rota, termo, token } from './interface';
 
@@ -17,7 +17,7 @@ const parametros = new URLSearchParams(location.search);
 
 @Component({
   selector: 'app-painel',
-  imports: [NgTemplateOutlet, DialogoComponent, ExportacaoComponent, PaginacaoComponent],
+  imports: [AvisoComponent, NgTemplateOutlet, DialogoComponent, ExportacaoComponent, PaginacaoComponent],
   templateUrl: './painel.component.html',
 })
 export class PainelComponent {
@@ -33,6 +33,7 @@ export class PainelComponent {
   protected readonly carregando = signal(true);
   protected readonly erro = signal('');
   protected readonly aviso = signal('');
+  protected readonly erroExportacao = signal('');
   protected readonly busca = signal('');
   protected readonly tamanho = signal(7);
   protected readonly pagina = signal(0);
@@ -164,10 +165,11 @@ export class PainelComponent {
   protected async exportar(formato: Formato) {
     const ano = this.anoVisivel();
     if (!ano || this.exportando()) return;
+    this.erroExportacao.set('');
     this.exportando.set(true);
     try {
       await exportSellers(formato, this.linhas(), ano, moeda, this.rotas['urlExportacoes'] ?? '');
-    } catch (erro) { this.aviso.set(mensagem(erro, 'Não foi possível exportar a tabela.')); }
+    } catch (erro) { this.erroExportacao.set(mensagem(erro, 'Não foi possível exportar a tabela.')); }
     finally { this.exportando.set(false); }
   }
 

@@ -1,4 +1,5 @@
 import { Component, ElementRef, inject } from '@angular/core';
+import { AvisoComponent } from './controles.component';
 import { dados, token } from './interface';
 
 type Campo = { nome: string; rotulo: string; tipo: string; completar?: string; somenteLeitura?: boolean; novaSenha?: boolean };
@@ -31,10 +32,11 @@ const telas: Record<string, Tela> = {
   AcessoNegado: { titulo: 'Acesso negado', intro: 'Seu perfil não tem permissão para acessar esta área.', links: [voltar] },
 };
 
-@Component({ selector: 'app-conta', templateUrl: './conta.component.html' })
+@Component({ selector: 'app-conta', imports: [AvisoComponent], templateUrl: './conta.component.html' })
 export class ContaComponent {
   private readonly host = inject(ElementRef<HTMLElement>).nativeElement;
-  protected readonly tela = telas[this.host.dataset['pagina'] ?? 'Login'] ?? telas['Login'];
+  protected readonly pagina = this.host.dataset['pagina'] ?? 'Login';
+  protected readonly tela = telas[this.pagina] ?? telas['Login'];
   protected readonly config = dados<Conta>(this.host, 'config', {});
   protected readonly icone = ({ Login: 'fa-right-to-bracket', Register: 'fa-user-plus', VerifyEmail: 'fa-key', ResendConfirmation: 'fa-paper-plane' } as Record<string, string>)[this.host.dataset['pagina'] ?? ''] ?? 'fa-envelope';
   protected readonly csrf = token('conta-token');
