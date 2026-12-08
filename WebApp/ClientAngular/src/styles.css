@@ -2,6 +2,41 @@ app-vendas {
   display: block;
 }
 
+.app-aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem .65rem;
+  margin-block: .6rem;
+  padding: .35rem .55rem .35rem .75rem;
+  border: 1px solid #c4d7cf;
+  border-radius: .65rem;
+  background: #eef5f1;
+  color: #2c4a42;
+}
+.app-aviso[data-tipo="sucesso"] { background: #e6f5eb; border-color: #add5b9; color: #195237; }
+.app-aviso[data-tipo="edicao"] { background: #f0eaf8; border-color: #cfbde2; color: #563d75; }
+.app-aviso[data-tipo="exclusao"] { background: #f8e8ec; border-color: #dcacb8; color: #873b50; }
+.app-aviso[data-tipo="erro"] { background: #fceced; border-color: #e4b5b9; color: #842c35; }
+.app-aviso[data-tipo="aviso"] { background: #fff4de; border-color: #e5c88e; color: #67480d; }
+.app-aviso-mensagem { flex: 1 1 min(8rem, 55%); min-width: 0; overflow-wrap: anywhere; }
+.app-aviso-fechar {
+  display: grid;
+  place-items: center;
+  margin-inline-start: auto;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: .4rem;
+  background: transparent;
+  color: inherit;
+  font-size: 1.45rem;
+  line-height: 1;
+}
+.app-aviso-fechar:hover { background: rgb(0 0 0 / 7%); }
+.app-aviso-fechar:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
 app-vendas .angular-vendas-dialog {
   width: min(32rem, calc(100% - 2rem));
   padding: 1.25rem;

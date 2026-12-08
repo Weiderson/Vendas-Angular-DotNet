@@ -81,6 +81,9 @@ public sealed class ProjecaoApiController(
         if (!ModelState.IsValid || input is null)
             return BadRequest(new { message = "Confira o ano, a meta geral e o acréscimo." });
 
+        if (salvar && input.Editar && string.IsNullOrEmpty(input.Versao))
+            return Conflict(new { message = "Recarregue a página antes de salvar a meta." });
+
         try
         {
             var (rateio, status, mensagem) = await service.DistribuirAsync(ano, input, salvar, HttpContext.RequestAborted);

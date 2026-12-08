@@ -3,62 +3,61 @@
     <div>
       <div class="pd-title-row">
         <h1>Vendas</h1>
-        <a class="pd-classic-link" [href]="config.classico">{{ config.voltarPadrao ? 'Voltar às vendas' : 'Versão clássica' }}</a>
+        @if (config.voltarPadrao) { <span class="pd-classic-badge">Versão clássica</span><a class="pd-classic-link" [href]="config.classico">Voltar à versão atual</a> }
       </div>
       @if (ano()) { <p>Registros de {{ ano() }}</p> }
     </div>
-    <div class="pd-links">
+    <div class="pd-links vd-header-actions">
       <a class="pd-action" [href]="painel()">Projeção de vendas</a>
-      <app-exportacao [desabilitado]="!filtradas().length" (exportar)="exportar($event)" />
+      @if (config.administrador) {
+        <button class="pd-action pd-action-primary" type="button" (click)="abrir(dialogo, { tipo: 'nova' })">Nova venda</button>
+      }
     </div>
   </header>
 
-  <div class="pd-filters vd-filters" role="group" aria-label="Filtros de vendas">
-    <div class="vd-filter">
-      <label for="angular-ano">Ano</label>
-      <select #campoAno id="angular-ano" [value]="ano()" (change)="mudarAno(campoAno.value)">
-        <option value="">Todos os anos</option>
-        @for (item of anos(); track item) { <option [value]="item">{{ item }}</option> }
-      </select>
-    </div>
-    <div class="vd-filter">
-      <label for="angular-vendedor">Vendedor</label>
-      <select #campoVendedor id="angular-vendedor" [value]="vendedor()" (change)="mudarVendedor(campoVendedor.value)">
-        <option value="">Todos os vendedores</option>
-        @for (item of vendedores(); track item[0]) { <option [value]="item[0]">{{ item[1] }}</option> }
-      </select>
-    </div>
-    <div class="vd-filter vd-search">
-      <label for="angular-busca">Buscar venda</label>
-      <input #campoBusca id="angular-busca" type="search" placeholder="Descrição ou vendedor"
-             [value]="busca()" (input)="mudarBusca(campoBusca.value)" />
-    </div>
-  </div>
-
-  <div class="pd-feedback" role="status" aria-live="polite">
-    @if (aviso(); as atual) {
-      <p [class.pd-error]="atual.erro" [class.vd-success]="!atual.erro">{{ atual.mensagem }}</p>
-    }
-    @if (carregando()) { <p>Carregando vendas…</p> }
-    @if (falha()) {
-      <div class="pd-error">
-        <span>{{ falha() }}</span>
-        <button type="button" class="pd-action" (click)="carregar()">Tentar novamente</button>
+  <section class="pd-card pd-sellers" aria-label="Consulta de vendas">
+    <div class="pd-filters vd-filters" role="group" aria-label="Filtros de vendas">
+      <div class="vd-filter">
+        <label for="angular-ano">Ano</label>
+        <select #campoAno id="angular-ano" [value]="ano()" (change)="mudarAno(campoAno.value)">
+          <option value="">Todos os anos</option>
+          @for (item of anos(); track item) { <option [value]="item">{{ item }}</option> }
+        </select>
       </div>
-    }
-  </div>
+      <div class="vd-filter">
+        <label for="angular-vendedor">Vendedor</label>
+        <select #campoVendedor id="angular-vendedor" [value]="vendedor()" (change)="mudarVendedor(campoVendedor.value)">
+          <option value="">Todos os vendedores</option>
+          @for (item of vendedores(); track item[0]) { <option [value]="item[0]">{{ item[1] }}</option> }
+        </select>
+      </div>
+      <div class="vd-search-tools">
+        <label for="angular-busca">Buscar venda</label>
+        <input #campoBusca id="angular-busca" type="search" placeholder="Descrição ou vendedor"
+               [value]="busca()" (input)="mudarBusca(campoBusca.value)" />
+        <app-exportacao [desabilitado]="!filtradas().length" (exportar)="exportar($event)" />
+      </div>
+    </div>
 
-  @if (vendas(); as lista) {
-    <section class="pd-card pd-sellers" aria-labelledby="angular-resultados">
+    <div class="pd-feedback">
+      @if (aviso(); as atual) {
+        <app-aviso [tipo]="atual.tipo" [mensagem]="atual.mensagem" [temporario]="atual.tipo !== 'erro'" (fechado)="aviso.set(null)" />
+      }
+      @if (carregando()) { <p role="status">Carregando vendas…</p> }
+      @if (falha()) {
+        <app-aviso tipo="erro" [mensagem]="falha()" (fechado)="falha.set('')">
+          <button acao-aviso type="button" class="pd-action" (click)="carregar()">Tentar novamente</button>
+        </app-aviso>
+      }
+    </div>
+
+    @if (vendas(); as lista) {
       <div class="pd-table-heading">
         <div>
-          <h2 id="angular-resultados">Vendas encontradas</h2>
+          <h2>Vendas encontradas</h2>
           <p>{{ filtradas().length }} de {{ lista.length }} registros</p>
         </div>
         <div class="vd-total"><span>Total dos resultados</span><strong>{{ formatar(total()) }}</strong></div>
-        @if (config.administrador) {
-          <button class="pd-action pd-action-primary" type="button" (click)="abrir(dialogo, { tipo: 'nova' })">Nova venda</button>
-        }
       </div>
       @if (filtradas().length) {
         <div class="pd-table-scroll" tabindex="0" role="region" aria-label="Tabela de vendas">
@@ -123,8 +122,8 @@
       } @else {
         <p class="pd-empty">{{ lista.length ? 'Nenhuma venda com esses filtros. Ajuste a busca e tente novamente.' : 'Nenhuma venda cadastrada.' }}</p>
       }
-    </section>
-  }
+    }
+  </section>
 
   <dialog #dialogo class="angular-vendas-dialog" aria-labelledby="angular-editor-titulo" (cancel)="cancelar($event, dialogo)">
     @if (editor(); as atual) {
@@ -152,7 +151,7 @@
           <label for="angular-editor-data">Data da venda</label>
           <input id="angular-editor-data" type="date" [attr.max]="config.hoje" formControlName="data" required />
         }
-        @if (erroEditor()) { <p class="pd-error" role="alert">{{ erroEditor() }}</p> }
+        @if (erroEditor()) { <app-aviso tipo="erro" [mensagem]="erroEditor()" (fechado)="vendedoresAtivos() && erroEditor.set('')" /> }
         <div class="angular-vendas-acoes">
           <button type="button" class="pd-action" [disabled]="salvando()" (click)="cancelar($event, dialogo)">Cancelar</button>
           <button type="submit" class="pd-action pd-action-primary"

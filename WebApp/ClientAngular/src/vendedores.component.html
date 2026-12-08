@@ -1,20 +1,36 @@
 <div class="pd-shell">
   <header class="pd-header">
-    <div class="pd-title-row"><h1>Vendedores</h1><a class="pd-classic-link" [href]="rotas['urlClassico']">
-      {{ rotas['classico'] ? 'Voltar aos vendedores' : 'Versão clássica' }}</a></div>
-    <a class="pd-action" [href]="rotas['urlPainel']">Projeção de vendas</a>
-  </header>
-  @if (aviso()) { <p role="status">{{ aviso() }}</p> }
-  @if (carregando()) { <p role="status">Carregando vendedores…</p> }
-  @if (erro()) { <p class="pd-error" role="alert">{{ erro() }} <button class="pd-action" type="button" (click)="carregar()">Tentar novamente</button></p> }
-  <section class="pd-card pd-sellers">
-    <div class="pd-toolbar">
-      <label>Buscar vendedor <input type="search" [value]="busca()" (input)="busca.set($any($event.target).value); pagina.set(0)"></label>
-      <label>Situação <select [value]="situacao()" (change)="situacao.set($any($event.target).value); pagina.set(0)">
-        <option value="">Todas</option><option>Ativo</option><option>Inativo</option></select></label>
-      @if (rotas['classico']) { <app-exportacao [desabilitado]="!linhas().length" (exportar)="exportar($event)" /> }
+    <div class="pd-title-row">
+      <h1>Vendedores</h1>
+      @if (rotas['classico']) { <span class="pd-classic-badge">Versão clássica</span><a class="pd-classic-link" [href]="rotas['urlClassico']">Voltar à versão atual</a> }
+    </div>
+    <div class="pd-links">
+      <a class="pd-action" [href]="rotas['urlPainel']">Projeção de vendas</a>
       @if (admin) { <button class="pd-action pd-action-primary" type="button" (click)="abrir('editar', null)">Novo vendedor</button> }
     </div>
+  </header>
+  @if (aviso(); as atual) { <app-aviso [tipo]="atual.tipo" [mensagem]="atual.mensagem" [temporario]="true" (fechado)="aviso.set(null)" /> }
+  @if (carregando()) { <p role="status">Carregando vendedores…</p> }
+  @if (erro()) {
+    <app-aviso tipo="erro" [mensagem]="erro()">
+      <button acao-aviso class="pd-action" type="button" (click)="carregar()">Tentar novamente</button>
+    </app-aviso>
+  }
+  @if (erroExportacao()) { <app-aviso tipo="erro" [mensagem]="erroExportacao()" (fechado)="erroExportacao.set('')" /> }
+  <section class="pd-card pd-sellers">
+    <div class="pd-toolbar">
+      <div class="pd-toolbar-fields">
+        <label>Buscar vendedor <input type="search" [value]="busca()" (input)="busca.set($any($event.target).value); pagina.set(0)"></label>
+        <label>Situação <select [value]="situacao()" (change)="situacao.set($any($event.target).value); pagina.set(0)">
+          <option value="">Todas</option><option>Ativo</option><option>Inativo</option></select></label>
+      </div>
+      <div class="pd-toolbar-actions">
+        <app-exportacao [desabilitado]="!linhas().length" (exportar)="exportar($event)" />
+      </div>
+    </div>
+    @if (!carregando() && !erro()) {
+      <p class="pd-results-count" aria-live="polite">{{ linhas().length }} de {{ vendedores().length }} registros</p>
+    }
     @if (visiveis().length) {
       <div class="pd-table-scroll"><table class="pd-table vr-table">
         <thead><tr><th>Vendedor</th><th>Situação</th><th>Ações</th></tr></thead>
@@ -27,9 +43,17 @@
                 <i class="fa-regular fa-address-card" aria-hidden="true"></i>
               </button>
               @if (admin) {
-                <button type="button" class="pd-icon-action" (click)="abrir('acoes', item)" aria-haspopup="dialog"
-                        title="Mais ações" [attr.aria-label]="'Mais ações para ' + item.nomeCompleto">
-                  <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                <button type="button" class="pd-icon-action" (click)="abrir('foto', item)"
+                        title="Alterar foto" [attr.aria-label]="'Alterar foto de ' + item.nomeCompleto">
+                  <i class="fa-solid fa-camera" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="pd-icon-action" (click)="abrir('editar', item)"
+                        title="Editar vendedor" [attr.aria-label]="'Editar ' + item.nomeCompleto">
+                  <i class="fa-solid fa-pencil" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="pd-icon-action pd-icon-danger" (click)="abrir('excluir', item)"
+                        title="Excluir vendedor" [attr.aria-label]="'Excluir ' + item.nomeCompleto">
+                  <i class="fa-solid fa-trash" aria-hidden="true"></i>
                 </button>
               }
             </div></td></tr>
@@ -41,15 +65,8 @@
   </section>
 </div>
 @if (tela(); as ativa) {
-  <app-dialogo [titulo]="titulo()" [ocupado]="ocupado()" (fechar)="fechar()">
+  <app-dialogo [titulo]="titulo()" [icone]="ativa === 'detalhes' ? 'fa-address-card' : ''" [ocupado]="ocupado()" (fechar)="fechar()">
     @switch (ativa) {
-      @case ('acoes') {
-        <div class="pd-dialog-body vr-action-choices">
-          <button type="button" class="pd-action" (click)="abrir('foto')"><i class="fa-solid fa-camera" aria-hidden="true"></i> Alterar foto</button>
-          <button type="button" class="pd-action" (click)="abrir('editar')"><i class="fa-solid fa-pencil" aria-hidden="true"></i> Editar</button>
-          <button type="button" class="pd-action vr-danger" (click)="abrir('excluir')"><i class="fa-solid fa-trash" aria-hidden="true"></i> Excluir</button>
-        </div>
-      }
       @case ('editar') {
         <form class="pd-dialog-body vr-form" (submit)="salvarVendedor($event)">
           <div class="vr-fields">
@@ -62,7 +79,7 @@
             </select></label>
           </div>
           <p class="vr-help">Para CPF, informe 11 dígitos, com ou sem pontuação.</p>
-          @if (erroDialogo()) { <p class="pd-error" role="alert">{{ erroDialogo() }}</p> }
+          @if (erroDialogo()) { <app-aviso tipo="erro" [mensagem]="erroDialogo()" (fechado)="erroDialogo.set('')" /> }
           <div class="pd-dialog-actions">
             <button class="pd-action" type="button" (click)="fechar()" [disabled]="ocupado()">Cancelar</button>
             <button class="pd-action pd-action-primary" type="submit" [disabled]="ocupado()">Salvar vendedor</button>
@@ -71,7 +88,7 @@
       }
       @case ('excluir') {
         <div class="pd-dialog-body"><p>Excluir {{ selecionado()?.nomeCompleto }}? Vendedores com vendas ou fotos vinculadas não podem ser excluídos.</p>
-          @if (erroDialogo()) { <p class="pd-error" role="alert">{{ erroDialogo() }}</p> }
+          @if (erroDialogo()) { <app-aviso tipo="erro" [mensagem]="erroDialogo()" (fechado)="erroDialogo.set('')" /> }
           <div class="pd-dialog-actions"><button class="pd-action" type="button" (click)="fechar()" [disabled]="ocupado()">Cancelar</button>
             <button class="pd-action vr-danger" type="button" (click)="excluirVendedor()" [disabled]="ocupado()">Excluir vendedor</button></div>
         </div>
@@ -84,10 +101,14 @@
               <div><strong>{{ item.nomeCompleto }}</strong><p>{{ grupo(item.relacionamento) }} · {{ item.situacao }}</p></div>
             </div>
             @if (ativa === 'detalhes') {
-              <dl class="pd-detail-metrics"><div><dt>E-mail</dt><dd>{{ item.email }}</dd></div>
-                <div><dt>Telefone</dt><dd>{{ item.telefone }}</dd></div><div><dt>Documento</dt><dd>{{ item.documentoTipo }} {{ item.documentoNumero }}</dd></div>
-                <div><dt>Cadastro</dt><dd>{{ item.dtInclusao ? item.dtInclusao.slice(0, 10).split('-').reverse().join('/') : '—' }}</dd></div>
-                @if (item.dtExclusao) { <div><dt>Inativação</dt><dd>{{ item.dtExclusao.slice(0, 10).split('-').reverse().join('/') }}</dd></div> }
+              <dl class="pd-detail-metrics vr-detail-metrics">
+                <div><dt><i class="fa-solid fa-envelope" aria-hidden="true"></i> E-mail</dt><dd>{{ item.email }}</dd></div>
+                <div><dt><i class="fa-solid fa-phone" aria-hidden="true"></i> Telefone</dt><dd>{{ item.telefone }}</dd></div>
+                <div><dt><i class="fa-solid fa-id-card" aria-hidden="true"></i> Documento</dt><dd>{{ item.documentoTipo }} {{ item.documentoNumero }}</dd></div>
+                <div><dt><i class="fa-solid fa-calendar" aria-hidden="true"></i> Cadastro</dt><dd>{{ item.dtInclusao ? item.dtInclusao.slice(0, 10).split('-').reverse().join('/') : '—' }}</dd></div>
+                @if (item.dtExclusao) {
+                  <div><dt><i class="fa-solid fa-calendar-xmark" aria-hidden="true"></i> Inativação</dt><dd>{{ item.dtExclusao.slice(0, 10).split('-').reverse().join('/') }}</dd></div>
+                }
               </dl>
             } @else {
               <label>{{ foto()?.fotoId ? 'Trocar foto' : 'Adicionar foto' }}
@@ -103,7 +124,7 @@
                 <button class="pd-action pd-action-primary" type="button" (click)="salvarFoto()" [disabled]="ocupado() || !arquivo()">Salvar foto</button>
               </div>
             }
-            @if (erroDialogo()) { <p class="pd-error" role="alert">{{ erroDialogo() }}</p> }
+            @if (erroDialogo()) { <app-aviso tipo="erro" [mensagem]="erroDialogo()" (fechado)="erroDialogo.set('')" /> }
           </div>
         }
       }

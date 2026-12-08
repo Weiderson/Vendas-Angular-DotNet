@@ -36,17 +36,17 @@
     </nav>
   }
   @case ('rodape') {
-    <div class="container text-center">© {{ config.ano }} · Vendas · <a class="text-light text_sh2" href="/MyFeature/About">Sobre o autor</a></div>
+    <div class="container text-center">© {{ config.ano }} · Vendas · Angular + .NET 10 · <a class="text-light text_sh2" href="/MyFeature/About">Sobre o autor</a></div>
   }
   @case ('aviso') {
-    <div class="alert alert-info" role="status">Perfil de consulta: alterações são restritas a administradores.</div>
+    <app-aviso tipo="info" mensagem="Perfil de consulta. Alterações são restritas a administradores." [temporario]="true" />
   }
   @case ('inicio') {
     <div class="home-page">
       @if (!config.existeAdmin || config.aviso) {
         <div class="home-profile-status">
-          @if (!config.existeAdmin) { <div class="alert alert-warning" role="status">Nenhum administrador configurado. Consulte o README.md para configurar o primeiro acesso.</div> }
-          @if (config.aviso) { <div class="alert alert-info" role="status">Perfil de consulta: alterações são restritas a administradores.</div> }
+          @if (!config.existeAdmin) { <app-aviso tipo="aviso" mensagem="Nenhum administrador configurado. Consulte o README.md para configurar o primeiro acesso." /> }
+          @if (config.aviso) { <app-aviso tipo="info" mensagem="Perfil de consulta. Alterações são restritas a administradores." [temporario]="true" /> }
         </div>
       }
       <section class="about-section home-section" aria-labelledby="home-title">
@@ -72,7 +72,7 @@
         <div class="about-author-photo-frame"><img class="about-author-photo" src="/images/autor.jpg"
           alt="Foto de Weiderson Mendes Queiroz" width="160" height="160" decoding="async"></div>
         <h1 id="about-title" class="about-title about-name">Weiderson Mendes Queiroz</h1>
-        <p class="about-author-intro">Desenvolvi o Vendas para acompanhar resultados e metas comerciais.</p>
+        <p class="about-author-intro">Desenvolvi o Vendas para acompanhar resultados, definir metas anuais e consultar o desempenho de vendedores. Esta versão usa Angular na interface e .NET 10 no servidor.</p>
         <div class="about-contact"><div class="about-links">
           <a class="about-link" href="https://github.com/weiderson" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i><span>GitHub</span></a>
           <a class="about-link" href="https://www.linkedin.com/in/weiderson/" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i><span>LinkedIn</span></a>

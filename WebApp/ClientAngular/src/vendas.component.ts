@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ExportacaoComponent, Formato } from './controles.component';
+import { AvisoComponent, ExportacaoComponent, Formato } from './controles.component';
+import type { Confirmacao } from './controles.component';
 import { exportTable } from './exportacoes.js';
 import { lerValorVenda } from './valor-venda';
 import { CONFIGURACAO_VENDAS, ResultadoVenda, Venda, VendasApi, Vendedor } from './vendas-api';
@@ -22,7 +23,7 @@ function mensagem(erro: unknown, fallback: string): string {
 
 @Component({
   selector: 'app-vendas',
-  imports: [ReactiveFormsModule, ExportacaoComponent],
+  imports: [AvisoComponent, ReactiveFormsModule, ExportacaoComponent],
   templateUrl: './vendas.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -36,7 +37,7 @@ export class VendasComponent implements OnInit {
   protected readonly vendas = signal<Venda[] | null>(null);
   protected readonly carregando = signal(true);
   protected readonly falha = signal('');
-  protected readonly aviso = signal<{ mensagem: string; erro: boolean } | null>(null);
+  protected readonly aviso = signal<Confirmacao | { mensagem: string; tipo: 'erro' } | null>(null);
   protected readonly ano = signal(this.anoInicial());
   protected readonly vendedor = signal('');
   protected readonly busca = signal('');
@@ -119,7 +120,7 @@ export class VendasComponent implements OnInit {
         title: 'Vendas', sheetName: 'Vendas', fileName: 'vendas', dependencyUrl: this.config.exportacoes,
       });
     } catch (erro) {
-      this.aviso.set({ mensagem: mensagem(erro, 'Não foi possível exportar as vendas.'), erro: true });
+      this.aviso.set({ mensagem: mensagem(erro, 'Não foi possível exportar as vendas.'), tipo: 'erro' });
     }
   }
 
@@ -194,7 +195,7 @@ export class VendasComponent implements OnInit {
     this.erroEditor.set('');
 
     if (editor.tipo === 'excluir') {
-      await this.executar(dialogo, () => this.api.excluir(editor.venda.id), 'Venda excluída com sucesso.');
+      await this.executar(dialogo, () => this.api.excluir(editor.venda.id), { mensagem: 'Venda excluída com sucesso.', tipo: 'exclusao' });
       return;
     }
 
@@ -224,20 +225,22 @@ export class VendasComponent implements OnInit {
       descricao: descricao.trim(),
       valor: quantia,
       dtInclusao: data + 'T12:00:00',
-    }), criando ? 'Venda cadastrada com sucesso.' : 'Venda atualizada com sucesso.', data.slice(0, 4));
+    }), criando
+      ? { mensagem: 'Venda cadastrada com sucesso.', tipo: 'sucesso' }
+      : { mensagem: 'Venda atualizada com sucesso.', tipo: 'edicao' }, data.slice(0, 4));
   }
 
   private async executar(
-    dialogo: HTMLDialogElement, operacao: () => Promise<ResultadoVenda>, confirmacao: string, ano?: string,
+    dialogo: HTMLDialogElement, operacao: () => Promise<ResultadoVenda>, confirmacao: Confirmacao, ano?: string,
   ): Promise<void> {
     this.salvando.set(true);
     try {
       const resultado = await operacao();
       if (Array.isArray(resultado)) {
         this.vendas.set(resultado);
-        this.aviso.set({ mensagem: confirmacao, erro: false });
+        this.aviso.set(confirmacao);
       } else {
-        this.aviso.set({ mensagem: resultado.message, erro: true });
+        this.aviso.set({ mensagem: resultado.message, tipo: 'erro' });
         void this.carregar();
       }
       if (ano && this.ano()) this.mudarAno(ano);

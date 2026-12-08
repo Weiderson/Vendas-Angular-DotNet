@@ -11,6 +11,7 @@
 <app-usuarios data-classico="@(classico ? "true" : null)" data-detalhe="@ViewData["Detalhe"]"
              data-contas="@JsonSerializer.Serialize(Model, JsonSerializerOptions.Web)"
              data-mensagem="@(TempData["PerfilMensagem"] as string)"
+             data-perfil-sem-alteracao="@(TempData["PerfilSemAlteracao"] is true ? "true" : null)"
              data-erro="@(TempData["PerfilErro"] as string)"
              data-url-alterar="@Url.Action(classico ? "AlterarPerfil" : "AlterarPerfilReact")"
              data-url-classico="@(classico ? "/Usuarios" : "/Usuarios/Classico")"

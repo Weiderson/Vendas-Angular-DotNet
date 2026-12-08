@@ -13,7 +13,6 @@ app-metas .mt-form input {
 }
 app-metas .mt-form input[readonly] { background: var(--pd-bg); }
 app-metas .mt-actions { justify-content: flex-end; }
-app-metas .mt-list-actions { justify-content: flex-end; margin-bottom: .7rem; }
 app-metas .mt-goal-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));

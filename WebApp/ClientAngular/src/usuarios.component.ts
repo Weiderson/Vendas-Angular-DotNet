@@ -1,5 +1,5 @@
 import { Component, ElementRef, computed, inject, signal } from '@angular/core';
-import { DialogoComponent, ExportacaoComponent, Formato, PaginacaoComponent } from './controles.component';
+import { AvisoComponent, DialogoComponent, ExportacaoComponent, Formato, PaginacaoComponent } from './controles.component';
 import { exportTable } from './exportacoes.js';
 import { dados, mensagem, termo, token } from './interface';
 
@@ -8,7 +8,7 @@ type Coluna = keyof Omit<Conta, 'id'>;
 
 @Component({
   selector: 'app-usuarios',
-  imports: [DialogoComponent, ExportacaoComponent, PaginacaoComponent],
+  imports: [AvisoComponent, DialogoComponent, ExportacaoComponent, PaginacaoComponent],
   templateUrl: './usuarios.component.html',
 })
 export class UsuariosComponent {

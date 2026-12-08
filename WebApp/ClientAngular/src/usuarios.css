@@ -1,4 +1,3 @@
-app-usuarios .us-filters { align-items: flex-end; }
 app-usuarios .us-table :is(th, td) { overflow-wrap: anywhere; }
 app-usuarios .us-form { display: grid; gap: .8rem; }
 app-usuarios .us-form label { display: grid; gap: .35rem; font-weight: 650; }

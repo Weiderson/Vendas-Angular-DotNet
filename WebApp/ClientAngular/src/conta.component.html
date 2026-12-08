@@ -10,13 +10,13 @@
     </div>
 
     @if (config.status) {
-      <div class="alert account-validation-message" [class.alert-danger]="config.estadoErro"
-        [class.alert-success]="!config.estadoErro" role="status">{{ config.status }}</div>
+      <app-aviso [tipo]="config.estadoErro ? 'erro' : pagina === 'ResendConfirmation' || pagina === 'VerifyEmail' ? 'info' : 'sucesso'"
+        [mensagem]="config.status" [temporario]="!config.estadoErro && pagina !== 'ResendConfirmation' && pagina !== 'VerifyEmail'" />
     }
     @if (errosGerais.length) {
-      <div class="alert alert-danger account-validation-message" role="alert">
+      <app-aviso tipo="erro">
         @for (erro of errosGerais; track $index) { <div>{{ erro }}</div> }
-      </div>
+      </app-aviso>
     }
     @if (tela.acao) {
       <form [action]="'/Account/' + tela.acao" method="post">

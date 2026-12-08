@@ -34,7 +34,8 @@ public sealed class ProjecaoApiService(WebApiClientFactory clientFactory)
                 !int.TryParse(projecao.Ano, NumberStyles.None, CultureInfo.InvariantCulture, out var ano) ||
                 ano is < 1 or > 9998 || projecao.Valor is not long valor || valor is < int.MinValue or > int.MaxValue)
                 throw new InvalidDataException("A API retornou uma projeção inválida.");
-            metas.Add(new MetaApiItem(ano, valor, projecao.PercentualExterno));
+            var versao = (projecao.DtAlteracao?.Ticks ?? 0).ToString(CultureInfo.InvariantCulture);
+            metas.Add(new MetaApiItem(ano, valor, projecao.PercentualExterno, versao));
         }
         return metas.OrderByDescending(meta => meta.Ano).ToList();
     }
@@ -89,6 +90,7 @@ public sealed class ProjecaoApiService(WebApiClientFactory clientFactory)
         public long? Id { get; set; }
         public string? Ano { get; set; }
         public long? Valor { get; set; }
+        public DateTime? DtAlteracao { get; set; }
         public DateTime? DtExclusao { get; set; }
         public decimal? PercentualExterno { get; set; }
     }
@@ -96,5 +98,5 @@ public sealed class ProjecaoApiService(WebApiClientFactory clientFactory)
     private sealed record ErroRateio(string? Message);
 }
 
-public sealed record MetaApiItem(int Ano, long Valor, decimal? PercentualExterno = null);
-public sealed record RateioMetaInput(long Valor, decimal PercentualExterno, bool Editar);
+public sealed record MetaApiItem(int Ano, long Valor, decimal? PercentualExterno, string Versao);
+public sealed record RateioMetaInput(long Valor, decimal PercentualExterno, bool Editar, string? Versao = null);

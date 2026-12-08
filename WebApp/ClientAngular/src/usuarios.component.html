@@ -1,18 +1,24 @@
 <section class="pd-shell">
-  <header class="pd-header"><div class="pd-title-row"><h1>Usuários e perfis</h1>
-    <a class="pd-classic-link" [href]="rotas['urlClassico']">{{ rotas['classico'] ? 'Voltar à gestão de usuários' : 'Versão clássica' }}</a>
+  <header class="pd-header"><div class="pd-title-row">
+    <h1>Usuários e perfis</h1>
+    @if (rotas['classico']) { <span class="pd-classic-badge">Versão clássica</span><a class="pd-classic-link" [href]="rotas['urlClassico']">Voltar à versão atual</a> }
   </div></header>
-  @if (rotas['mensagem']) { <p class="alert alert-success" role="status">{{ rotas['mensagem'] }}</p> }
-  @if (rotas['erro']) { <p class="pd-error" role="alert">{{ rotas['erro'] }}</p> }
+  @if (rotas['mensagem']; as mensagem) {
+    <app-aviso [tipo]="rotas['perfilSemAlteracao'] === 'true' ? 'info' : 'edicao'" [mensagem]="mensagem" [temporario]="true" />
+  }
+  @if (rotas['erro']; as erro) { <app-aviso tipo="erro" [mensagem]="erro" /> }
   <section class="pd-card pd-table-card">
     <div class="pd-toolbar">
-      <label>Buscar por e-mail <input type="search" [value]="busca()" (input)="busca.set($any($event.target).value); pagina.set(0)"></label>
-      <label>Perfil <select [value]="perfil()" (change)="perfil.set($any($event.target).value); pagina.set(0)">
-        <option value="">Todos</option><option>Consulta</option><option>Administrador</option>
-      </select></label>
-      <app-exportacao [desabilitado]="exportando() || !linhas().length" (exportar)="exportar($event)" />
+      <div class="pd-toolbar-fields">
+        <label>Buscar por e-mail <input type="search" [value]="busca()" (input)="busca.set($any($event.target).value); pagina.set(0)"></label>
+        <label>Perfil <select [value]="perfil()" (change)="perfil.set($any($event.target).value); pagina.set(0)">
+          <option value="">Todos</option><option>Consulta</option><option>Administrador</option>
+        </select></label>
+      </div>
+      <div class="pd-toolbar-actions"><app-exportacao [desabilitado]="exportando() || !linhas().length" (exportar)="exportar($event)" /></div>
     </div>
-    @if (erroExportacao()) { <p class="pd-error" role="alert">{{ erroExportacao() }}</p> }
+    @if (erroExportacao()) { <app-aviso tipo="erro" [mensagem]="erroExportacao()" (fechado)="erroExportacao.set('')" /> }
+    <p class="pd-results-count" aria-live="polite">{{ linhas().length }} de {{ contas.length }} registros</p>
     @if (visiveis().length) {
       <div class="pd-table-scroll"><table class="pd-table">
         <thead><tr><th><button type="button" class="pd-sort" (click)="ordenar('email')">E-mail</button></th>

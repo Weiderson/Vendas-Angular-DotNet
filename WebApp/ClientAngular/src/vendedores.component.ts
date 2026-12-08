@@ -1,5 +1,6 @@
 import { Component, ElementRef, DestroyRef, computed, inject, signal } from '@angular/core';
-import { DialogoComponent, PaginacaoComponent, ExportacaoComponent, Formato } from './controles.component';
+import { AvisoComponent, DialogoComponent, PaginacaoComponent, ExportacaoComponent, Formato } from './controles.component';
+import type { Confirmacao } from './controles.component';
 import { exportTable } from './exportacoes.js';
 import { consultar, formulario, grupo, mensagem, rota, termo, token } from './interface';
 
@@ -9,11 +10,11 @@ type Vendedor = {
   dtInclusao?: string; dtExclusao?: string; fotoCadastrada?: boolean;
 };
 type Foto = { fotoId: number | null; imagem: string | null };
-type Tela = 'acoes' | 'detalhes' | 'editar' | 'foto' | 'excluir';
+type Tela = 'detalhes' | 'editar' | 'foto' | 'excluir';
 
 @Component({
   selector: 'app-vendedores',
-  imports: [DialogoComponent, PaginacaoComponent, ExportacaoComponent],
+  imports: [AvisoComponent, DialogoComponent, PaginacaoComponent, ExportacaoComponent],
   templateUrl: './vendedores.component.html',
 })
 export class VendedoresComponent {
@@ -34,7 +35,8 @@ export class VendedoresComponent {
   protected readonly tamanho = signal(15);
   protected readonly carregando = signal(true);
   protected readonly erro = signal('');
-  protected readonly aviso = signal('');
+  protected readonly aviso = signal<Confirmacao | null>(null);
+  protected readonly erroExportacao = signal('');
   protected readonly tela = signal<Tela | null>(null);
   protected readonly selecionado = signal<Vendedor | null>(null);
   protected readonly foto = signal<Foto | null>(null);
@@ -54,7 +56,6 @@ export class VendedoresComponent {
   protected readonly titulo = computed(() => {
     const vendedor = this.selecionado();
     switch (this.tela()) {
-      case 'acoes': return 'Ações de ' + vendedor?.nomeCompleto;
       case 'detalhes': return 'Detalhes do vendedor';
       case 'editar': return vendedor ? 'Editar vendedor' : 'Novo vendedor';
       case 'foto': return 'Foto do vendedor';
@@ -152,12 +153,13 @@ export class VendedoresComponent {
     const vendedor = this.selecionado();
     if (vendedor) body.set('id', String(vendedor.id));
     await this.executar(() => this.pedir(vendedor ? 'urlEditar' : 'urlCriar', { method: vendedor ? 'PUT' : 'POST', body }),
-      vendedor ? 'Vendedor atualizado.' : 'Vendedor cadastrado.');
+      vendedor ? { mensagem: 'Vendedor atualizado.', tipo: 'edicao' } : { mensagem: 'Vendedor cadastrado.', tipo: 'sucesso' });
   }
 
   protected async excluirVendedor() {
     const vendedor = this.selecionado();
-    if (vendedor) await this.executar(() => this.pedir('urlExcluir', { method: 'DELETE' }, { id: vendedor.id }), 'Vendedor excluído.');
+    if (vendedor) await this.executar(() => this.pedir('urlExcluir', { method: 'DELETE' }, { id: vendedor.id }),
+      { mensagem: 'Vendedor excluído.', tipo: 'exclusao' });
   }
 
   protected async salvarFoto() {
@@ -169,21 +171,23 @@ export class VendedoresComponent {
     body.set('vendedorId', String(vendedor.id));
     const fotoId = this.foto()?.fotoId;
     if (fotoId) body.set('fotoId', String(fotoId));
-    await this.executar(() => this.pedir('urlSalvarFoto', { method: 'POST', body }), 'Foto atualizada.');
+    await this.executar(() => this.pedir('urlSalvarFoto', { method: 'POST', body }),
+      fotoId ? { mensagem: 'Foto atualizada.', tipo: 'edicao' } : { mensagem: 'Foto cadastrada.', tipo: 'sucesso' });
   }
 
   protected async excluirFoto() {
     const fotoId = this.foto()?.fotoId;
-    if (fotoId) await this.executar(() => this.pedir('urlExcluirFoto', { method: 'DELETE' }, { fotoId }), 'Foto excluída.');
+    if (fotoId) await this.executar(() => this.pedir('urlExcluirFoto', { method: 'DELETE' }, { fotoId }),
+      { mensagem: 'Foto excluída.', tipo: 'exclusao' });
   }
 
-  private async executar(operacao: () => Promise<unknown>, sucesso: string) {
+  private async executar(operacao: () => Promise<unknown>, confirmacao: Confirmacao) {
     if (!this.admin || this.ocupado()) return;
     this.ocupado.set(true);
     this.erroDialogo.set('');
     try {
       await operacao();
-      this.aviso.set(sucesso);
+      this.aviso.set(confirmacao);
       this.fechar();
       await this.carregar();
     } catch (erro) {
@@ -192,13 +196,14 @@ export class VendedoresComponent {
   }
 
   protected async exportar(formato: Formato) {
+    this.erroExportacao.set('');
     try {
       await exportTable(formato, {
         columns: ['ID', 'Nome', 'E-mail', 'Telefone', 'Grupo', 'Situação'],
         rows: this.linhas().map(v => [v.id, v.nomeCompleto, v.email, v.telefone, grupo(v.relacionamento), v.situacao]),
         title: 'Vendedores', sheetName: 'Vendedores', fileName: 'vendedores', dependencyUrl: this.rotas['urlExportacoes'] ?? '',
       });
-    } catch (erro) { this.erro.set(mensagem(erro, 'Não foi possível exportar os vendedores.')); }
+    } catch (erro) { this.erroExportacao.set(mensagem(erro, 'Não foi possível exportar os vendedores.')); }
   }
 
   private pedir<T>(destino: string, opcoes: RequestInit = {}, parametros: Record<string, string | number> = {}) {
