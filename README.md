@@ -25,7 +25,7 @@ Este projeto é a versão Angular do [WebApp-WebApi-Vendas](https://github.com/W
 
 O pacote de avaliação para Windows permite executar a aplicação localmente com dados fictícios. Ele requer o **ASP.NET Core Runtime 10 para Windows**. Depois de extrair o ZIP, siga o **LEIA-ME.md** e execute **Iniciar.cmd**. Na primeira execução, o inicializador cria os bancos SQLite de teste e as chaves locais.
 
-O pacote estará na área **Releases** quando a pré-release for publicada.
+[Baixar o ZIP para Windows](https://github.com/Weiderson/Vendas-Angular-DotNet/releases/download/candidato-2026-12-08/Vendas-Angular-DotNet-candidato-2026-12-08.zip) · [Ver a pré-release e as notas](https://github.com/Weiderson/Vendas-Angular-DotNet/releases/tag/candidato-2026-12-08)
 
 
 ## Executar localmente
