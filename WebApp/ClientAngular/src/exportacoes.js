@@ -98,7 +98,7 @@ function printRows(headers, rows, title) {
   const body = table.createTBody();
   for (const values of rows) {
     const row = body.insertRow();
-    for (const value of values) row.insertCell().textContent = value;
+    for (const value of values) row.insertCell().textContent = String(value ?? "");
   }
   doc.body.append(heading, table);
   popup.focus();
@@ -121,8 +121,10 @@ export async function exportSellers(format, sellers, year, currency, dependencyU
 }
 
 export async function exportTable(format, { columns, rows, printData, title, sheetName, fileName, dependencyUrl }) {
+  const displayRows = printData ?? rows;
+
   if (format === "print") {
-    printRows(columns, printData, title);
+    printRows(columns, displayRows, title);
     return;
   }
 
@@ -132,7 +134,7 @@ export async function exportTable(format, { columns, rows, printData, title, she
     return;
   }
 
-  const body = [columns, ...printData];
+  const body = [columns, ...displayRows.map(row => row.map(value => String(value ?? "")))];
   pdf.createPdf({
     pageOrientation: "landscape",
     content: [

@@ -170,12 +170,12 @@ public sealed class PerfisIntegrationTests(ProjetosFixture projetos) : IClassFix
         var token = Antiforgery(tela.Corpo);
         Assert.Contains("data-url-previa=\"/Metas/1000/Previa\"", tela.Corpo);
 
-        async Task<HttpResponseMessage> Enviar(HttpClient cliente, HttpMethod metodo, string acao, int valor, bool editar)
+        async Task<HttpResponseMessage> Enviar(HttpClient cliente, HttpMethod metodo, string acao, int valor, bool editar, string? versao = null)
         {
             using var req = new HttpRequestMessage(metodo, url + "/Metas/2090/" + acao);
             req.Headers.Add("RequestVerificationToken", token);
             req.Headers.Add("X-Requested-With", "XMLHttpRequest");
-            req.Content = JsonContent.Create(new { valor, percentualExterno = 10, editar });
+            req.Content = JsonContent.Create(new { valor, percentualExterno = 10, editar, versao });
             return await cliente.SendAsync(req);
         }
 
@@ -194,8 +194,19 @@ public sealed class PerfisIntegrationTests(ProjetosFixture projetos) : IClassFix
         using (var db = AmbienteIntegracao.Abrir(ambiente.NegocioDb))
             AmbienteIntegracao.Executar(db, "UPDATE Vendedores SET Situacao = 'Inativo' WHERE Id = 4;");
 
-        using var editado = await Enviar(admin, HttpMethod.Put, "Rateio", 120_000, true);
+        var metas = await admin.GetFromJsonAsync<JsonElement>(url + "/ProjecaoApi/Listar");
+        var versao = metas.EnumerateArray().Single(meta => meta.GetProperty("ano").GetInt32() == 2090)
+            .GetProperty("versao").GetString();
+        Assert.NotNull(versao);
+        using var semVersao = await Enviar(admin, HttpMethod.Put, "Rateio", 110_000, true);
+        Assert.Equal(HttpStatusCode.Conflict, semVersao.StatusCode);
+
+        using var editado = await Enviar(admin, HttpMethod.Put, "Rateio", 120_000, true, versao);
         Assert.Equal(HttpStatusCode.OK, editado.StatusCode);
+        using var previaAntiga = await Enviar(admin, HttpMethod.Post, "Previa", 130_000, true, versao);
+        Assert.Equal(HttpStatusCode.Conflict, previaAntiga.StatusCode);
+        using var edicaoAntiga = await Enviar(admin, HttpMethod.Put, "Rateio", 130_000, true, versao);
+        Assert.Equal(HttpStatusCode.Conflict, edicaoAntiga.StatusCode);
         var painel = await consulta.GetFromJsonAsync<JsonElement>(url + "/VendedorApp/DadosPainelReact?ano=2090&incluirInativos=true");
         var grupos = painel.GetProperty("metasPorGrupo").EnumerateArray().ToArray();
         Assert.Equal(120_000m, grupos.Sum(item => item.GetProperty("meta").GetDecimal()));

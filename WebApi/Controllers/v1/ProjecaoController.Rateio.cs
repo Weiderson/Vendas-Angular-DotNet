@@ -30,6 +30,10 @@ public partial class ProjecaoController
         if (projecao?.DtExclusao != null || salvar && request.Editar != (projecao != null))
             return Conflict(new { message = "A situação da meta mudou. Recarregue a página antes de salvar." });
 
+        var versaoAtual = (projecao?.DtAlteracao?.Ticks ?? 0).ToString(CultureInfo.InvariantCulture);
+        if (request.Editar && request.Versao is not null && (projecao is null || request.Versao != versaoAtual))
+            return Conflict(new { message = "A meta foi alterada em outra sessão. Recarregue a página antes de salvar." });
+
         var anterior = RateioMeta.Ler(projecao?.RateioJson);
         IReadOnlyCollection<ParticipanteMeta> participantes;
         if (anterior != null)
@@ -97,5 +101,5 @@ public partial class ProjecaoController
         }
     }
 
-    public sealed record RateioRequest(long Valor, decimal PercentualExterno, bool Editar);
+    public sealed record RateioRequest(long Valor, decimal PercentualExterno, bool Editar, string? Versao = null);
 }

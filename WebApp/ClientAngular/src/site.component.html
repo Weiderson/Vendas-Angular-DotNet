@@ -38,6 +38,9 @@
   @case ('rodape') {
     <div class="container text-center">© {{ config.ano }} · Vendas · Angular + .NET 10 · <a class="text-light text_sh2" href="/MyFeature/About">Sobre o autor</a></div>
   }
+  @case ('aviso') {
+    <app-aviso tipo="info" mensagem="Perfil de consulta. Alterações são restritas a administradores." [temporario]="true" />
+  }
   @case ('inicio') {
     <div class="home-page">
       @if (!config.existeAdmin || config.aviso) {

@@ -4,7 +4,7 @@ import type { Confirmacao } from './controles.component';
 import { exportTable } from './exportacoes.js';
 import { consultar, mensagem, moeda, rota, token } from './interface';
 
-type Meta = { ano: number; valor: number; percentualExterno?: number | null };
+type Meta = { ano: number; valor: number; percentualExterno?: number | null; versao: string };
 type Rateio = { vendedores: { vendedor: { id: number; nome: string; externo: boolean }; centavos: number }[] };
 type Coluna = 'ano' | 'valor';
 const moedaInteira = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
@@ -49,6 +49,7 @@ export class MetasComponent {
   protected readonly visiveis = computed(() => this.linhas().slice(this.pagina() * this.tamanho(), (this.pagina() + 1) * this.tamanho()));
   private requisicao?: AbortController;
   private atraso?: number;
+  private versao?: string;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.cancelarPrevia());
@@ -78,6 +79,7 @@ export class MetasComponent {
   protected abrir(meta?: Meta, ano?: number) {
     if (!this.admin) return;
     this.editando.set(!!meta);
+    this.versao = meta?.versao;
     this.ano.set(String(meta?.ano ?? ano ?? ''));
     this.valor.set(String(meta?.valor ?? ''));
     this.acrescimo.set(String(meta?.percentualExterno ?? 0));
@@ -103,7 +105,7 @@ export class MetasComponent {
       Number.isInteger(valor) && valor > 0 && valor <= 2147483647 &&
       percentualExterno >= 0 && percentualExterno <= 1000 &&
       Number(percentualExterno.toFixed(2)) === percentualExterno;
-    return { ano, valido, corpo: { valor, percentualExterno, editar: this.editando() } };
+    return { ano, valido, corpo: { valor, percentualExterno, editar: this.editando(), versao: this.versao } };
   }
 
   protected atualizarPrevia() {
