@@ -19,7 +19,7 @@ Com a aplicação em execução, escolha **Ver demonstração** na página inici
 
 ## Evolução do projeto
 
-Este projeto é a versão Angular do [WebApp-WebApi-Vendas](https://github.com/Weiderson/WebApp-WebApi-Vendas), desenvolvido originalmente em ASP.NET Core MVC e Web API. Toda a interface, incluindo as telas de conta e os modos clássicos, é renderizada em Angular. A API e o ASP.NET Core Identity continuam responsáveis pelas regras de negócio e pelo acesso.
+Este projeto é a versão Angular do [Vendas-MVC-DotNet](https://github.com/Weiderson/Vendas-MVC-DotNet), desenvolvido originalmente em ASP.NET Core MVC e Web API. Toda a interface, incluindo as telas de conta e os modos clássicos, é renderizada em Angular. A API e o ASP.NET Core Identity continuam responsáveis pelas regras de negócio e pelo acesso.
 
 ## Pré-release para testes
 
